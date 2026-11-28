@@ -16,6 +16,7 @@ html,body{margin:0;background:#02010a;color:#fff;font:15px/1.45 system-ui,-apple
 .fx .fx-link{display:block;margin:10px auto 0;background:none;border:0;color:#9d99b8;text-decoration:underline;font-weight:600}
 .fx .fx-link:hover{color:#fff}
 .fx .fx-err{margin:10px 0;padding:12px;border-radius:8px;background:#3a1220;border-left:4px solid #FF4B55;font-size:13px}
+.fx .fx-g{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;margin-top:10px;padding:13px;border:0;background:#fff;color:#1f1f1f;font-size:15px;font-weight:800}.fx .fx-g:disabled{opacity:.5}.fx-or{display:flex;align-items:center;gap:10px;margin:16px 0 2px;color:#7d7996;font-size:12px}.fx-or::before,.fx-or::after{content:'';flex:1;height:1px;background:#38344f}
 .boot{padding:70px 20px;text-align:center;color:#9d99b8}
 </style>
 </head><body>
@@ -47,7 +48,7 @@ function R(){
 }
 
 /* ============ CUENTAS ============ */
-const MSG={'auth/invalid-email':'Escribe un correo válido.','auth/email-already-in-use':'Ese correo ya tiene cuenta. Inicia sesión.','auth/weak-password':'La contraseña debe tener al menos 6 caracteres.','auth/invalid-credential':'Correo o contraseña incorrectos.','auth/wrong-password':'Correo o contraseña incorrectos.','auth/user-not-found':'Correo o contraseña incorrectos.','auth/too-many-requests':'Demasiados intentos. Espera un momento e intenta de nuevo.','auth/network-request-failed':'Sin conexión. Revisa tu internet.','permission-denied':'Firebase no permite guardar: faltan las reglas de Firestore.'};
+const MSG={'auth/invalid-email':'Escribe un correo válido.','auth/email-already-in-use':'Ese correo ya tiene cuenta. Inicia sesión.','auth/weak-password':'La contraseña debe tener al menos 6 caracteres.','auth/invalid-credential':'Correo o contraseña incorrectos.','auth/wrong-password':'Correo o contraseña incorrectos.','auth/user-not-found':'Correo o contraseña incorrectos.','auth/too-many-requests':'Demasiados intentos. Espera un momento e intenta de nuevo.','auth/network-request-failed':'Sin conexión. Revisa tu internet.','auth/unauthorized-domain':'Falta autorizar este dominio en Firebase (Authentication → Configuración → Dominios autorizados).','auth/account-exists-with-different-credential':'Ese correo ya tiene una cuenta con contraseña. Inicia sesión con tu correo y contraseña.','permission-denied':'Firebase no permite guardar: faltan las reglas de Firestore.'};
 const fbErr=e=>MSG[e&&e.code]||(e&&e.message)||'Ocurrió un error. Intenta de nuevo.';
 const authErr=m=>{S.auth.err=m;S.auth.busy=false;R()};
 const setAuth=(k,v)=>{S.auth[k]=v};
@@ -58,12 +59,13 @@ function authV(){
   const A=S.auth,m=A.mode,t={login:'Iniciar sesión',create:'Crear cuenta',user:'Elige tu usuario',reset:'Recuperar contraseña'}[m];
   const inp=(k,ph,type='text',extra='')=>`<input class="fx-in" type="${type}" placeholder="${ph}" value="${esc(A[k]||'')}" oninput="setAuth('${k}',this.value)" ${extra}>`;
   return `<div class="fx"><div class="fx-hero"><small>FREESTYLE MASTER SERIES</small><h1>FANTASY <span>FMS</span></h1></div>
-  <div class="fx-hd"><h2>${t}</h2></div>${A.err?`<div class="fx-err" role="alert">${esc(A.err)}</div>`:''}${A.ok?`<div class="fx-msg">${esc(A.ok)}</div>`:''}
+  <div class="fx-hd"><h2>${t}</h2></div>${m==='user'?'<div class="fx-note">Así te verán los demás jugadores. No se puede cambiar después.</div>':''}${A.err?`<div class="fx-err" role="alert">${esc(A.err)}</div>`:''}${A.ok?`<div class="fx-msg">${esc(A.ok)}</div>`:''}
   ${m==='create'||m==='user'?inp('un','Nombre de usuario (3-20: letras, números, . o _)','text','maxlength="20" autocapitalize="none" autocomplete="username"'):''}
   ${m!=='user'?inp('email','Correo','email','autocomplete="email"'):''}
   ${m==='login'||m==='create'?inp('pw','Contraseña','password','autocomplete="'+(m==='create'?'new':'current')+'-password"'):''}
   ${m==='create'?inp('pw2','Repite la contraseña','password','autocomplete="new-password"'):''}
   <button class="fx-go" onclick="authSubmit()" ${A.busy?'disabled':''}>${A.busy?'Un momento…':m==='reset'?'Enviar enlace':m==='user'?'Guardar usuario':t}</button>
+  ${m==='login'||m==='create'?`<div class="fx-or">o</div><button class="fx-g" onclick="googleIn()" ${A.busy?'disabled':''}><svg width="20" height="20" viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9.1 3.6l6.8-6.8C35.8 2.4 30.3 0 24 0 14.6 0 6.5 5.4 2.6 13.2l7.9 6.1C12.4 13.6 17.7 9.5 24 9.5z"/><path fill="#4285F4" d="M46.5 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.7c-.6 3-2.3 5.5-4.8 7.2l7.6 5.9c4.5-4.1 7-10.2 7-17.6z"/><path fill="#FBBC05" d="M10.5 28.7c-.5-1.4-.8-3-.8-4.7s.3-3.2.8-4.7l-7.9-6.1C.9 16.4 0 20.1 0 24s.9 7.6 2.6 10.8l7.9-6.1z"/><path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.6-5.9c-2.1 1.4-4.8 2.3-8.3 2.3-6.3 0-11.6-4.1-13.5-9.8l-7.9 6.1C6.5 42.6 14.6 48 24 48z"/></svg> Continuar con Google</button>`:''}
   ${m==='login'?`<button class="fx-link" onclick="authMode('create')">¿No tienes cuenta? Créala</button><button class="fx-link" onclick="authMode('reset')">Olvidé mi contraseña</button>`:m==='user'?`<button class="fx-link" onclick="signOutNow()">Cerrar sesión</button>`:`<button class="fx-link" onclick="authMode('login')">Ya tengo cuenta</button>`}</div>`;
 }
 
@@ -101,6 +103,18 @@ window.authSubmit=async function(){
     try{setMe(c.user.uid,await makeProfile(c.user.uid,un))}catch(e){S.auth={mode:'user',un,err:fbErr(e),busy:false};R()}
     S.creating=false;
   }catch(e){S.creating=false;authErr(fbErr(e))}
+};
+window.googleIn=async()=>{
+  if(S.auth.busy)return;
+  const am=FB.am,au=FB.auth,pr=new am.GoogleAuthProvider();
+  S.auth.err='';S.auth.busy=true;R();
+  try{await am.signInWithPopup(au,pr)}
+  catch(e){
+    const c=e&&e.code;
+    if(c==='auth/popup-closed-by-user'||c==='auth/cancelled-popup-request'){S.auth.busy=false;return R()}
+    if(c==='auth/popup-blocked'||c==='auth/operation-not-supported-in-this-environment'){try{return await am.signInWithRedirect(au,pr)}catch(e2){return authErr(fbErr(e2))}}
+    authErr(fbErr(e));
+  }
 };
 window.signOutNow=async()=>{try{await FB.am.signOut(FB.auth)}catch(e){}location.reload()};
 

@@ -52,6 +52,23 @@ html,body{margin:0;background:#02010a;color:#fff;font:15px/1.45 system-ui,-apple
 .fx-mk1 .img u{position:absolute;right:-2px;bottom:-3px;text-decoration:none;font-size:12px;line-height:1}
 .fx .fx-mk1 b{display:block;font-size:12px;line-height:1.15;overflow-wrap:anywhere}.fx-mk1 small{display:block;font-size:9.5px;letter-spacing:.3px;color:#cdbf7a}.fx-mk1 small em{font-style:normal;color:#34d399;font-weight:800}
 .fx-mk1.empty{border:2px dashed #7a6a1c;background:rgba(0,0,0,.25)}.fx .fx-mk1.empty b{color:#FFD400}.fx-mk1.empty.off{cursor:default;opacity:.6;border-color:#4a4660}.fx .fx-mk1.empty.off b{color:#9d99b8}
+
+/* ===== Contratos y cláusulas ===== */
+.fx-bar{grid-template-columns:repeat(6,1fr)!important}.fx-bar button{font-size:9.5px!important}
+.fx-how{margin:10px 0;padding:10px 12px;border-radius:12px;background:#171528;border:1px solid #2d2946}.fx-how summary{cursor:pointer;font-weight:800;font-size:13px;color:#FFD400}
+.fx-how ul{margin:8px 0 0;padding:0;list-style:none;display:grid;gap:7px;font-size:12.5px;line-height:1.35;color:#cfcbe6}.fx-how b{color:#fff}
+.fx-ctr{cursor:pointer}.fx-ctr strong{display:block;margin-top:2px;font-size:13px;color:#FFD400}.fx-chev{margin-left:auto;font-size:26px;color:#7d7996}
+.fx-ct{max-height:90vh;overflow-y:auto}
+.fx-clb{margin:4px 0 10px;padding:12px;border-radius:12px;background:#1b1930;border:1px solid #3a3558;text-align:center}.fx-clb small{display:block;letter-spacing:1.5px;font-size:10px;color:#9d99b8}.fx-clb b{display:block;font-size:26px;color:#FFD400;margin:2px 0}.fx-clb em{font-style:normal;font-size:12.5px;color:#cfcbe6}
+.fx-ctt{margin:12px 0 6px;font-weight:800;font-size:14px}.fx-ctt small{display:block;font-weight:400;font-size:11.5px;color:#9d99b8}
+.fx-chips2{display:grid;grid-template-columns:repeat(auto-fit,minmax(90px,1fr));gap:8px}
+.fx-chips2 button{display:flex;flex-direction:column;align-items:center;gap:2px;padding:10px 6px;border-radius:12px;border:1px solid #3a3558;background:#1b1930;color:#fff;font-size:14px}.fx-chips2 small{font-size:10.5px;color:#9d99b8}.fx-chips2 button[disabled],.fx-act[disabled]{opacity:.4;pointer-events:none}
+.fx-act.clau{border-color:#FFD400}
+.fx-chat{display:flex;flex-direction:column;gap:6px;max-height:32vh;overflow-y:auto;padding:8px 2px;margin-bottom:8px}
+.fx-bu{max-width:82%;padding:8px 11px;border-radius:14px;font-size:13.5px;line-height:1.3}.fx-bu small{display:block;font-size:10px;font-weight:800;color:#FFD400;margin-bottom:1px}
+.fx-bu.me{align-self:flex-end;background:#FF4B55;color:#fff;border-bottom-right-radius:4px}.fx-bu.mc{align-self:flex-start;background:#25223d;color:#fff;border-bottom-left-radius:4px}
+.fx-opts{display:flex;flex-direction:column;gap:6px;max-height:28vh;overflow-y:auto;margin-bottom:10px;padding-top:6px;border-top:1px solid #2d2946}
+.fx-opts button{padding:9px 12px;border-radius:12px;border:1px solid #3a3558;background:#171528;color:#fff;font-size:13px;text-align:left}.fx-opts button[disabled]{opacity:.45}
 </style>
 </head><body>
 <div id="app"></div>
@@ -246,9 +263,90 @@ window.fxReceive=async()=>{if(F.busy)return;listen();if(!ready()){F.msg='Aún ca
   await remember(g,J.name);F.busy=false;const keep=F.G;to('present');watch(g);F.G=F.G||keep;R()}catch(e){F.busy=false;F.msg=err(e);R()}};
 const drop=(m,id)=>{let t=m.t.filter(i=>i!==id),b=(m.b||[]).filter(i=>i!==id);while(t.length<STARTERS&&b.length)t=[...t,b.shift()];return {t,b,c:t.includes(m.c)?m.c:(t[0]||'')}};
 const addTo=(m,id)=>m.t.length<STARTERS?{t:[...m.t,id],b:m.b||[]}:{t:m.t,b:[...(m.b||[]),id]};
+
+/* ===== CLÁUSULAS, ESCUDOS Y CONTRATOS ===== */
+const DAYMS=864e5,CLK=1.5,CLMAX=3,CLTAX=.1,SH12=2e5,SH24=35e4,MINSQ=5,RAISE=[25e4,5e5,1e6];
+const omit=(o,k)=>{const r={...(o||{})};delete r[k];return r};
+const clCap=x=>Math.round(price(x)*CLMAX/5e4)*5e4;
+const clOf=(m,id)=>{const x=mc(id);if(!x)return 0;const base=(m.pp||{})[id]||price(x),def=Math.round(base*CLK/5e4)*5e4;return Math.min(Math.max((m.cl||{})[id]||0,def),clCap(x))};
+const shLeft=(m,id)=>Math.max(0,((m.sh||{})[id]||0)-Date.now());
+const tLeft=ms=>{const t=Math.ceil(ms/6e4),h=Math.floor(t/60);return h?h+' h '+(t%60)+' min':t+' min'};
+const acq=(e,id)=>({...e,cl:omit(e.cl,id),sh:{...(e.sh||{}),[id]:Date.now()+DAYMS}});
+const lostNow=()=>!!(F.G&&me()&&(F.G.log||[]).some(e=>e.k==='claus'&&e.to===me().u&&Date.now()-e.ts<DAYMS));
+window.fxClaus=id=>{const x=mc(id),o=owners(F.G)[id],ow=o&&F.G.m[o.u];if(!x||!ow)return;const cl=clOf(ow,id);
+ if(!confirm('¿Pagar la cláusula de '+x.n+' por FM$ '+money(cl)+'? Se lo quitas a '+o.n+' y él recibe el '+Math.round((1-CLTAX)*100)+' %.'))return;
+ act(G=>{const o2=owners(G)[id];if(!o2)throw new Error('Ese MC está libre: ficha en el mercado.');if(o2.u===uid())throw new Error('Ese MC ya es tuyo.');
+  if(cfg(x.l).clOff)throw new Error('🔒 Los cláusulazos de esta liga están cerrados mientras dura la jornada.');
+  const a0=G.m[uid()],w=G.m[o2.u],c=clOf(w,id),sl=shLeft(w,id);
+  if(sl)throw new Error('🛡️ Ese MC está protegido '+tLeft(sl)+' más.');
+  if(Date.now()-(a0.lc||0)<DAYMS)throw new Error('Solo 1 cláusulazo cada 24 h. Podrás otro en '+tLeft(DAYMS-(Date.now()-(a0.lc||0)))+'.');
+  if(Date.now()-(w.lr||0)<DAYMS)throw new Error(o2.n+' ya perdió un MC hoy. Déjalo respirar 24 h.');
+  if(sq(w).length<=MINSQ)throw new Error(o2.n+' se quedaría con menos de '+MINSQ+' MCs.');
+  if(sq(a0).length>=MAXSQ)throw new Error('Tienes 7 MCs: vende uno primero.');
+  if(a0.cash<c)throw new Error('No te alcanza el saldo.');
+  const r=drop(w,id),opp=omit(w.pp,id),ad=addTo(a0,id),now=Date.now();
+  return {[`m.${uid()}`]:{...acq(entry(a0,ad.t,a0.c||id,a0.cash-c,ad.b,{...(a0.pp||{}),[id]:c}),id),lc:now},
+   [`m.${o2.u}`]:{...entry(w,r.t,r.c,w.cash+Math.round(c*(1-CLTAX)),r.b,opp),cl:omit(w.cl,id),sh:omit(w.sh,id),lr:now},
+   offers:(G.offers||[]).map(z=>z.mc===id&&(z.st||'p')==='p'?{...z,st:'x',rt:now}:z),log:logAdd(G,{k:'claus',id,v:c,to:o2.n})}},'⚡ ¡Cláusulazo! '+x.n+' ya es tuyo')};
+window.fxRaise=(id,a)=>act(G=>{const m=G.m[uid()];if(!sq(m).includes(id))throw new Error('Ya no tienes a ese MC.');const x=mc(id),cur=clOf(m,id),cap=clCap(x);
+ if(cur>=cap)throw new Error('Ya está en el tope: 3 veces su valor.');const pay=Math.min(a,Math.ceil((cap-cur)/2/5e3)*5e3);if(m.cash<pay)throw new Error('No te alcanza el saldo.');
+ return {[`m.${uid()}`]:{...m,cash:m.cash-pay,cl:{...(m.cl||{}),[id]:Math.min(cap,cur+2*pay)}}}},'✓ Cláusula subida',1);
+window.fxShield=(id,h)=>act(G=>{const m=G.m[uid()];if(!sq(m).includes(id))throw new Error('Ya no tienes a ese MC.');if(shLeft(m,id))throw new Error('Ya está protegido.');const c=h===12?SH12:SH24;if(m.cash<c)throw new Error('No te alcanza el saldo.');
+ return {[`m.${uid()}`]:{...m,cash:m.cash-c,sh:{...(m.sh||{}),[id]:Date.now()+h*36e5}}}},'🛡️ Escudo activado por '+h+' horas',1);
+window.fxCt=id=>{S.fx.ct=id;S.fx.cv='c';S.fx.msg='';R()};
+window.fxCtX=()=>{S.fx.ct='';S.fx.cv='c';S.fx.ty='';S.fx.msg='';R()};
+
+/* ===== CHAT: 20 mensajes tuyos y 20 respuestas del MC (adaptadas a su liga y nombre) ===== */
+const LX={es:{v:'tío',ok:'vale',yes:'claro',fire:'a tope'},ar:{v:'che',ok:'dale',yes:'obvio',fire:'de diez'},cl:{v:'compadre',ok:'ya po',yes:'obvio po',fire:'bacán'},mx:{v:'carnal',ok:'va',yes:'simón',fire:'padrísimo'},co:{v:'parce',ok:'listo',yes:'de una',fire:'brutal'}};
+const CHU=[
+{e:'💪',t:'Confío en ti, esta jornada la rompes.',r:[0,2]},{e:'🎤',t:'Necesito tus mejores rimas hoy.',r:[1,8]},{e:'⭐',t:'Vas a ser mi capitán, no me falles.',r:[2,0]},
+{e:'🛡️',t:'Tranquilo, te voy a blindar la cláusula.',r:[3,4]},{e:'💰',t:'Te voy a subir la cláusula, eres intocable.',r:[4,3]},{e:'📈',t:'Tu precio está subiendo, buen trabajo.',r:[5,15]},
+{e:'🤔',t:'¿Cómo te sientes para la próxima jornada?',r:[6,12]},{e:'🎯',t:'¿Estás listo para la batalla?',r:[7,6]},{e:'🧠',t:'¿Alguna estrategia para ganar la jornada?',r:[8,1]},
+{e:'👀',t:'Me dijeron que otros te quieren fichar...',r:[9,14]},{e:'🏆',t:'Vamos por el primer puesto de la liga.',r:[10,18]},{e:'🙏',t:'Gracias por los puntos de la jornada.',r:[11,15]},
+{e:'😬',t:'La jornada pasada no fue tu mejor día.',r:[12,19]},{e:'🎧',t:'¿Qué beat te gustaría para entrenar?',r:[13,1]},{e:'🤝',t:'¿Te quedas conmigo toda la temporada?',r:[14,3]},
+{e:'😎',t:'Eres el mejor MC de mi equipo.',r:[15,16]},{e:'🌟',t:'Eres de lo mejor de {liga}.',r:[16,5]},{e:'🎁',t:'Si ganamos, hay premio para ti.',r:[17,10]},
+{e:'🔥',t:'Dicen que eres el favorito del público.',r:[18,15]},{e:'😴',t:'Descansa hoy, mañana toca darlo todo.',r:[19,12]}];
+const CHM=[
+'Gracias por confiar en mí, {v}. Voy a darlo todo. 💪','Tengo las rimas listas, {v}. Esta vez vienen {fire}. 🎤','¡Capitán! {yes}, no te voy a fallar. ⭐',
+'Eso me deja tranquilo, {v}. {ok}, gracias por cuidarme. 🛡️','Una cláusula alta es respeto, {v}. Se nota que apuestas por mí. 💰','Se nota el trabajo, {v}. Soy el n.º {top} en valor de {liga} y voy por más. 📈',
+'Me siento {fire}, {v}. Listo para lo que venga. 😎','Siempre estoy listo. Que venga quien sea, {v}. ⚔️','Mi plan: calma al empezar, punchlines al medio y un remate final. 🧠',
+'Que lo intenten, {v}. Yo estoy a gusto contigo. 😏','El primer puesto es nuestro, {v}. Vamos por él. 🏆','A ti por apostar por mí, {v}. Seguimos sumando. 🙌',
+'Lo sé, {v}. Ya estoy preparando la revancha. 🔥','Un beat pesado y sin relleno, {v}. Eso me inspira. 🎧','{yes}, {v}. Aquí me quedo mientras me valores así. 🤝',
+'Eso se agradece, {v}. No me lo digas dos veces o me lo creo. 😄','En {liga} se rima en serio, {v}. Y {n} está listo para demostrarlo. 🌟','¿Premio? Ahora sí me motivaste, {v}. {ok}, vamos. 🎁',
+'El público es el público, {v}. Yo solo respondo en la tarima. 🎤','Buen plan. Descanso, cuido la voz y mañana vuelvo con todo. 😴'];
+const rkMc=x=>all().filter(y=>y.l===x.l&&y.on!==false).sort((a,b)=>price(b)-price(a)).findIndex(y=>y.id===x.id)+1;
+const chFill=(t,x)=>{const d={...LX[x.l],n:x.n,liga:LG[x.l][0],top:rkMc(x)},r=t.replace(/\{(\w+)\}/g,(_,k)=>d[k]!==undefined?d[k]:'');return r.charAt(0).toUpperCase()+r.slice(1)};
+const chKey=()=>'fxch:'+F.g+':'+uid();
+const chAll=()=>{try{return JSON.parse(localStorage.getItem(chKey())||'{}')}catch(e){return{}}};
+const chPut=(id,a)=>{try{const o=chAll();o[id]=a.slice(-30);localStorage.setItem(chKey(),JSON.stringify(o))}catch(e){}};
+const chScr=()=>{const c=document.getElementById('fxchat');if(c)c.scrollTop=c.scrollHeight};
+window.fxChat=()=>{S.fx.cv='chat';R();chScr()};
+window.fxSay=(id,i)=>{if(S.fx.ty)return;const L=chAll()[id]||[];L.push(['u',i]);chPut(id,L);S.fx.ty=id;R();chScr();
+ setTimeout(()=>{const L2=chAll()[id]||[];L2.push(['m',CHU[i].r[(hash(id)+L2.length)%2]]);chPut(id,L2);S.fx.ty='';if(S.fx.ct===id){R();chScr()}},900)};
+function chatHTML(x){const L=chAll()[x.id]||[],ty=S.fx.ty===x.id;
+ const b=L.map(([w,i])=>w==='u'?`<div class="fx-bu me">${esc(chFill(CHU[i].t,x))}</div>`:`<div class="fx-bu mc"><small>${esc(x.n)}</small>${esc(chFill(CHM[i],x))}</div>`).join('')||`<div class="fx-note">Escríbele algo a ${esc(x.n)} 👇</div>`;
+ return `<div class="fx-chat" id="fxchat">${b}${ty?`<div class="fx-bu mc"><small>${esc(x.n)}</small>escribiendo…</div>`:''}</div><div class="fx-opts">${CHU.map((u,i)=>`<button ${ty?'disabled':''} onclick="fxSay('${x.id}',${i})">${u.e} ${esc(chFill(u.t,x))}</button>`).join('')}</div>`}
+
+/* ===== PESTAÑA CONTRATOS ===== */
+function ctSheet(){const id=F.ct,x=mc(id),m=me();if(!x||!m||!sq(m).includes(id))return'';
+ const wrap=b=>`<div class="fx-sh" onclick="if(event.target===this)fxCtX()"><div class="fx-sheet fx-ct">${msgH()}${b}</div></div>`,
+ head=`<div class="fx-shh">${face(x)}<div><b>${esc(x.n)}</b><small>${LG[x.l][1]} ${LG[x.l][0]} · valor ${money(price(x))} FM$</small></div></div>`;
+ if(F.cv==='chat')return wrap(head+chatHTML(x)+`<button class="fx-b" onclick="S.fx.cv='c';R()">← Volver al contrato</button>`);
+ const cl=clOf(m,id),cap=clCap(x),sl=shLeft(m,id),top=cl>=cap;
+ return wrap(head+`<div class="fx-clb"><small>CLÁUSULA</small><b>${money(cl)} FM$</b><em>${sl?'🛡️ Protegido '+tLeft(sl)+' más':'⚠️ Sin escudo: cualquiera puede pagarla'}</em></div>
+ <div class="fx-ctt">⬆️ Subir cláusula <small>${top?'Ya está en el tope (3× su valor)':'Pagas y la cláusula sube el doble'}</small></div>
+ <div class="fx-chips2">${RAISE.map(a=>`<button ${top||m.cash<a?'disabled':''} onclick="fxRaise('${id}',${a})"><b>+${short(a)}</b><small>→ ${short(Math.min(cap,cl+2*a))}</small></button>`).join('')}</div>
+ <div class="fx-ctt">🛡️ Escudo <small>${sl?'Ya está activo':'Nadie puede pagar su cláusula'}</small></div>
+ <div class="fx-chips2"><button ${sl||m.cash<SH12?'disabled':''} onclick="fxShield('${id}',12)"><b>12 horas</b><small>${money(SH12)} FM$</small></button><button ${sl||m.cash<SH24?'disabled':''} onclick="fxShield('${id}',24)"><b>24 horas</b><small>${money(SH24)} FM$</small></button></div>
+ <button class="fx-act" onclick="fxChat()">💬 Hablar con ${esc(x.n)}<small>Mensajes rápidos</small></button><button class="fx-b" onclick="fxCtX()">Cerrar</button>`)}
+function contractsV(){const m=me(),L=sq(m).map(mc).filter(Boolean),lost=(F.G.log||[]).filter(e=>e.k==='claus'&&e.to===m.u&&Date.now()-e.ts<DAYMS);
+ const how=`<details class="fx-how"><summary>¿Cómo funcionan los cláusulazos?</summary><ul><li>💰 <b>Cláusula:</b> lo que alguien paga para quitarte un MC al instante. Empieza en 1,5 veces lo que pagaste.</li><li>⬆️ <b>Súbela:</b> pagas una cantidad y la cláusula sube el doble. Máximo 3 veces su valor.</li><li>🛡️ <b>Escudo:</b> 12 o 24 horas en que nadie puede pagar su cláusula. Todo MC que fichas llega con 24 h gratis.</li><li>🧾 <b>Impuesto:</b> quien pierde un MC cobra el 90 % de la cláusula.</li><li>🧍 <b>Mínimo ${MINSQ} MCs:</b> nadie puede quitarte uno si te quedas con menos.</li><li>⏱️ <b>Límites:</b> 1 cláusulazo cada 24 h por jugador, y nadie pierde más de 1 MC cada 24 h.</li><li>🔒 <b>En jornada:</b> el admin puede cerrar los cláusulazos.</li></ul></details>`;
+ const rows=L.map(x=>{const sl=shLeft(m,x.id);return `<div class="fx-row fx-ctr" style="--c:${LG[x.l][4]}" onclick="fxCt('${x.id}')">${face(x)}<div><b>${esc(x.n)}</b><small>${sl?'🛡️ Protegido '+tLeft(sl):'⚠️ Sin escudo'}</small><strong>Cláusula ${money(clOf(m,x.id))} FM$</strong></div><span class="fx-chev">›</span></div>`}).join('');
+ return (lost.length?`<div class="fx-msg">⚠️ Te quitaron a ${lost.map(e=>esc((mc(e.id)||{}).n||'un MC')+' ('+esc(e.u)+')').join(', ')} en las últimas 24 h.</div>`:'')+`<div class="fx-saldo">Saldo <b>${money(m.cash)} FM$</b><span>${L.length} MCs</span></div>${how}${rows||'<div class="fx-note">Aún no tienes MCs.</div>'}`}
+
 const sellV=(m,id)=>{const p=(m.pp||{})[id];return p?Math.round(p*SELLBACK):price(mc(id))};
 window.fxBuy=id=>act(G=>{const m=G.m[uid()],x=mc(id),v=price(x);if(owners(G)[id])throw new Error('Ese MC ya tiene dueño.');if(!G.mk||!G.mk.ids.includes(id))throw new Error('Ese MC ya no está en el mercado.');if(sq(m).length>=MAXSQ)throw new Error('Tienes 7 MCs: vende uno primero.');if(m.cash<v)throw new Error('No te alcanza el saldo.');
- const a=addTo(m,id);return {[`m.${uid()}`]:entry(m,a.t,m.c||id,m.cash-v,a.b,{...(m.pp||{}),[id]:v}),log:logAdd(G,{k:'buy',id,v})}},'✓ Fichaje realizado');
+ const a=addTo(m,id);return {[`m.${uid()}`]:acq(entry(m,a.t,m.c||id,m.cash-v,a.b,{...(m.pp||{}),[id]:v}),id),log:logAdd(G,{k:'buy',id,v})}},'✓ Fichaje realizado');
 window.fxBuyMg=id=>act(G=>{const m=G.m[uid()],x=mg(id);if(!x||x.on===false)throw new Error('Ese mánager no está disponible.');if(!G.mk||!(G.mk.mg||[]).includes(id))throw new Error('Ese mánager ya no está en el mercado.');if(mgOwners(G)[id])throw new Error('Ese mánager ya tiene dueño.');if((m.mg||[]).length>=MAXMG)throw new Error('Ya tienes un mánager: véndelo primero.');if(m.cash<x.price)throw new Error('No te alcanza el saldo.');
  return {[`m.${uid()}`]:entry({...m,mg:[...(m.mg||[]),id]},m.t,m.c,m.cash-x.price,m.b||[],{...(m.pp||{}),[id]:x.price}),log:logAdd(G,{k:'buyg',id,v:x.price})}},'✓ Mánager fichado');
 const sellMgV=(m,id)=>{const p=(m.pp||{})[id],g=mg(id);return p?Math.round(p*SELLBACK):(g?g.price:0)};
@@ -292,7 +390,7 @@ window.fxAccept=oid=>{const q0=offers().find(x=>x.id===oid);if(!q0)return;const 
   if(!s0||!b0)throw new Error('El comprador ya no está en la liga.');if(!sq(s0).includes(q.mc))throw new Error('Ya no tienes a ese MC.');
   if(b0.cash<q.amt)throw new Error(q.fn+' ya no tiene saldo suficiente.');if(sq(b0).length>=MAXSQ)throw new Error(q.fn+' ya tiene 7 MCs.');
   const r=drop(s0,q.mc),spp={...(s0.pp||{})};delete spp[q.mc];const a=addTo(b0,q.mc);
-  return {[`m.${uid()}`]:entry(s0,r.t,r.c,s0.cash+q.amt,r.b,spp),[`m.${q.f}`]:entry(b0,a.t,b0.c||q.mc,b0.cash-q.amt,a.b,{...(b0.pp||{}),[q.mc]:q.amt}),offers:(G.offers||[]).map(z=>z.id===oid?{...z,st:'a',rt:Date.now()}:(z.mc===q.mc&&(z.st||'p')==='p'?{...z,st:'x',rt:Date.now()}:z)),log:logAdd(G,{k:'trade',id:q.mc,v:q.amt,to:q.fn})}},'✓ MC vendido a '+q0.fn)};
+  return {[`m.${uid()}`]:entry(s0,r.t,r.c,s0.cash+q.amt,r.b,spp),[`m.${q.f}`]:acq(entry(b0,a.t,b0.c||q.mc,b0.cash-q.amt,a.b,{...(b0.pp||{}),[q.mc]:q.amt}),q.mc),offers:(G.offers||[]).map(z=>z.id===oid?{...z,st:'a',rt:Date.now()}:(z.mc===q.mc&&(z.st||'p')==='p'?{...z,st:'x',rt:Date.now()}:z)),log:logAdd(G,{k:'trade',id:q.mc,v:q.amt,to:q.fn})}},'✓ MC vendido a '+q0.fn)};
 window.fxReject=oid=>act(G=>{const q=(G.offers||[]).find(z=>z.id===oid);if(!q||q.o!==uid()||(q.st||'p')!=='p')return null;return {offers:G.offers.map(z=>z.id===oid?{...z,st:'r',rt:Date.now()}:z),log:logAdd(G,{k:'rej',id:q.mc,v:q.amt,to:q.fn})}},'Oferta rechazada');
 window.fxCancelOf=oid=>act(G=>{const q=(G.offers||[]).find(z=>z.id===oid);if(!q||q.f!==uid())return null;return {offers:G.offers.filter(z=>z.id!==oid)}},'Oferta cancelada');
 window.fxCopy=()=>{try{navigator.clipboard.writeText(F.g);F.msg='✓ Código copiado'}catch(e){}R()};
@@ -359,11 +457,11 @@ function admV(){const A=F.A,j=F.rj,r=A.res[j]||{},dt=A.lock?new Date(A.lock-new 
  ${box('r','📊 Resultados',`<label>Jornada<input type="number" min="1" value="${j}" onchange="S.fx.rj=+this.value;R()"></label>${A.mcs.filter(m=>m.on||r[m.id]).map(m=>`<div class="fx-res"><b>${esc(m.n)}</b><div>${KS.map((k,i)=>`<label>${KL[i]}${inp(`res.${j}.${m.id}.${k}`,(r[m.id]||{})[k]||'')}</label>`).join('')}<label>PTB${inp(`res.${j}.${m.id}.ptb`,(r[m.id]||{}).ptb||'')}</label></div><label class="fx-ck"><input type="checkbox" ${(r[m.id]||{}).mvp?'checked':''} onchange="fxA('res.${j}.${m.id}.mvp',this.checked)"> MVP</label></div>`).join('')}<button class="fx-go" onclick="fxResults()">Publicar jornada ${j}</button>`)}
  ${box('m','🎤 MCs, precios y fotos',A.mcs.map((m,i)=>`<div class="fx-ed"><label class="fx-ph">${photo(m)}<input type="file" accept="image/*" hidden onchange="fxImg(${i},this.files[0])"></label><div>${inp(`mcs.${i}.n`,m.n,'text')}${inp(`mcs.${i}.price`,m.price)}<label class="fx-ck"><input type="checkbox" ${m.on?'checked':''} onchange="fxA('mcs.${i}.on',this.checked)"> Disponible</label></div></div>`).join('')+`<button class="fx-b" onclick="fxAdd()">＋ Añadir MC</button>`)}
  ${F.l==='es'?box('mg','🧑‍💼 Mánagers (valen para todas las ligas)',`<small>Al cambiar el nivel se recalculan precio y puntos; luego puedes ajustarlos a mano.</small>${(A.mg=A.mg||[]).map((g,i)=>`<div class="fx-ed"><label class="fx-ph">${photo(g)}<input type="file" accept="image/*" hidden onchange="fxMgImg(${i},this.files[0])"></label><div>${inp(`mg.${i}.n`,g.n,'text')}<label>Nivel de leyenda (1-10)<input type="number" min="1" max="10" step="0.5" value="${esc(String(g.lv))}" onchange="fxMgLv(${i},this.value)"></label><label>Precio (FM$)${inp(`mg.${i}.price`,g.price)}</label><label>Puntos fijos por jornada${inp(`mg.${i}.pts`,g.pts)}</label><label class="fx-ck"><input type="checkbox" ${g.on!==false?'checked':''} onchange="fxA('mg.${i}.on',this.checked)"> Disponible</label></div></div>`).join('')}<button class="fx-b" onclick="fxMgAdd()">＋ Añadir mánager</button>`):`<div class="fx-note">Los mánagers y sus fotos se editan en la pestaña 🇪🇸 España; valen para todas las ligas.</div>`}
- ${box('g','⚙️ Economía y puntos',`${F.l==='es'?`<label>Presupuesto inicial (todas las ligas)${inp('rules.budget',A.rules.budget)}</label>`:''}<label>Precio mínimo ${inp('rules.min',A.rules.min)}</label><label>Precio máximo ${inp('rules.max',A.rules.max)}</label><h4>Puntos</h4>${Object.keys(A.rules.p).map(k=>`<label>${RN[k]}${inp('rules.p.'+k,A.rules.p[k])}</label>`).join('')}<h4>Cambio de precio</h4>${Object.keys(A.rules.up).map(k=>`<label>${RN[k]}${inp('rules.up.'+k,A.rules.up[k])}</label>`).join('')}`)}
+ ${box('g','⚙️ Economía y puntos',`<label class="fx-ck"><input type="checkbox" ${A.clOff?'checked':''} onchange="fxA('clOff',this.checked)"> 🔒 Cerrar cláusulazos de esta liga (durante la jornada)</label>${F.l==='es'?`<label>Presupuesto inicial (todas las ligas)${inp('rules.budget',A.rules.budget)}</label>`:''}<label>Precio mínimo ${inp('rules.min',A.rules.min)}</label><label>Precio máximo ${inp('rules.max',A.rules.max)}</label><h4>Puntos</h4>${Object.keys(A.rules.p).map(k=>`<label>${RN[k]}${inp('rules.p.'+k,A.rules.p[k])}</label>`).join('')}<h4>Cambio de precio</h4>${Object.keys(A.rules.up).map(k=>`<label>${RN[k]}${inp('rules.up.'+k,A.rules.up[k])}</label>`).join('')}`)}
  <button class="fx-go" onclick="fxSaveA()">Guardar cambios</button><button class="fx-b" onclick="S.fx.A=null;S.fx.msg='';R()">Salir del panel</button>`}
 
 /* ---- Vistas ---- */
-const I={ligas:'M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0zM7 6H4a3 3 0 0 0 3 4M17 6h3a3 3 0 0 1-3 4',rank:'M4 21V11h5v10M9 21V4h6v17M15 21v-7h5v7M3 21h18',team:'M12 3a3.5 3.5 0 0 1 3.5 3.5v5a3.500 3.500 0 0 1-7 0v-5A3.500 3.500 0 0 1 12 3zM5 11a7 7 0 0 0 14 0M12 18v3M8 21h8',market:'M3 7h18v13H3zM8 7V4h8v3M7 16l3-3 3 2 4-4',act:'M6 4h12v17H6zM9 3h6v3H9zM9 11h6M9 15h6',add:'M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM2 21a7 7 0 0 1 12-5M18 14v7M14.500 17.500h7',back:'M15 5l-7 7 7 7'};
+const I={contracts:'M7 3h8l4 4v14H7z M15 3v4h4 M10 12h6 M10 16h5',ligas:'M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0zM7 6H4a3 3 0 0 0 3 4M17 6h3a3 3 0 0 1-3 4',rank:'M4 21V11h5v10M9 21V4h6v17M15 21v-7h5v7M3 21h18',team:'M12 3a3.5 3.5 0 0 1 3.5 3.5v5a3.500 3.500 0 0 1-7 0v-5A3.500 3.500 0 0 1 12 3zM5 11a7 7 0 0 0 14 0M12 18v3M8 21h8',market:'M3 7h18v13H3zM8 7V4h8v3M7 16l3-3 3 2 4-4',act:'M6 4h12v17H6zM9 3h6v3H9zM9 11h6M9 15h6',add:'M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM2 21a7 7 0 0 1 12-5M18 14v7M14.500 17.500h7',back:'M15 5l-7 7 7 7'};
 const ic=(k,n=22)=>`<svg width="${n}" height="${n}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${I[k]}"/></svg>`;
 const msgH=()=>F.msg?`<div class="fx-msg" role="status">${esc(F.msg)}</div>`:'';
 const hd=(t,back)=>`<div class="fx-hd">${back?`<button class="fx-ib" onclick="fxTo('${back}')" aria-label="Volver">${ic('back')}</button>`:''}<h2>${t}</h2></div>`;
@@ -386,15 +484,15 @@ function stage(m,mode,d){const T=d?d.t:m.t,B=d?d.b:(m.b||[]),cap=d?d.c:m.c,t=T.m
 /* menú al tocar una carta */
 window.fxAc=id=>{F.ac=id;F.msg='';R()};
 window.fxAcX=()=>{F.ac='';R()};
-window.fxAcDo=a=>{const id=F.ac;F.ac='';if(isMg(id)&&a==='sell')return fxSellMg(id);if(a==='cap')return fxCap(id);if(a==='sw')return fxSw(id);if(a==='sell')return fxSell(id);if(a==='of')return fxOffer(id)};
+window.fxAcDo=a=>{const id=F.ac;F.ac='';if(isMg(id)&&a==='sell')return fxSellMg(id);if(a==='cap')return fxCap(id);if(a==='sw')return fxSw(id);if(a==='sell')return fxSell(id);if(a==='of')return fxOffer(id);if(a==='cl')return fxClaus(id);if(a==='ct'){S.fx.ct=id;S.fx.cv='c';return R()}};
 function mgSheet(id){const g=mg(id);if(!g)return'';const m=me(),mine=(m.mg||[]).includes(id),o=mgOwners(F.G)[id],sh=b=>`<div class="fx-sh" onclick="if(event.target===this)fxAcX()"><div class="fx-sheet">${b}<button class="fx-b" onclick="fxAcX()">Cerrar</button></div></div>`;
  return sh(`<div class="fx-shh">${mface(g)}<div><b>${esc(g.n)}</b><small>${g.f||''} ${esc(g.c||'')} · Leyenda ${g.lv}/10</small><small>+${g.pts} pts fijos por jornada</small></div></div>${mine?`<button class="fx-act sell" onclick="fxAcDo('sell')">💰 Vender<small>Recibes ${money(sellMgV(m,id))} FM$ (90 % de lo que pagaste)</small></button>`:`<div class="fx-note">Mánager de ${esc(o?o.n:'otro jugador')}. Los mánagers no se pueden ofertar.</div>`}`)}
 function acSheet(){const id=F.ac;if(isMg(id))return mgSheet(id);const x=mc(id);if(!x)return'';const m=me(),d=dr(),shW=b=>`<div class="fx-sh" onclick="if(event.target===this)fxAcX()"><div class="fx-sheet">${b}<button class="fx-b" onclick="fxAcX()">Cerrar</button></div></div>`;
  if(sq(m).includes(id)){const st=d.t.includes(id),p=(m.pp||{})[id],v=sellV(m,id);
-  return shW(`<div class="fx-shh">${face(x)}<div><b>${esc(x.n)}</b><small>${st?(d.c===id?'Titular · Capitán':'Titular'):'En el banco'} · valor ${money(price(x))} FM$</small></div></div>${st&&d.c!==id?`<button class="fx-act" onclick="fxAcDo('cap')">⭐ Hacer capitán<small>Sus puntos valen doble</small></button>`:''}<button class="fx-act" onclick="fxAcDo('sw')">🔄 ${st?'Cambiar por alguien del banco':'Poner de titular'}</button><button class="fx-act sell" onclick="fxAcDo('sell')">💰 Vender<small>Recibes ${money(v)} FM$${p?' (90 % de lo que pagaste)':''}</small></button>`)}
- const o=owners(F.G)[id];if(!o)return'';
- return shW(`<div class="fx-shh">${face(x)}<div><b>${esc(x.n)}</b><small>De ${esc(o.n)} · valor ${money(price(x))} FM$</small></div></div><button class="fx-act" onclick="fxAcDo('of')">🤝 Hacer una oferta<small>${esc(o.n)} decide si acepta</small></button>`)}
-const TIPS={rank:'Toca a un jugador para ver su equipo. Ahí toca una carta suya para hacerle una oferta.',team:'Toca una carta para hacerla capitán, cambiarla o venderla. Solo los 5 titulares suman puntos.',market:'El mercado se renueva cada 3 horas con MCs y 2 mánagers (suman puntos fijos por jornada). Toca «Fichar».',act:'Lo último que pasa en tu liga.'};
+  return shW(`<div class="fx-shh">${face(x)}<div><b>${esc(x.n)}</b><small>${st?(d.c===id?'Titular · Capitán':'Titular'):'En el banco'} · valor ${money(price(x))} FM$</small></div></div>${st&&d.c!==id?`<button class="fx-act" onclick="fxAcDo('cap')">⭐ Hacer capitán<small>Sus puntos valen doble</small></button>`:''}<button class="fx-act" onclick="fxAcDo('sw')">🔄 ${st?'Cambiar por alguien del banco':'Poner de titular'}</button><button class="fx-act" onclick="fxAcDo('ct')">📄 Contrato<small>Cláusula, escudo y chat con ${esc(x.n)}</small></button><button class="fx-act sell" onclick="fxAcDo('sell')">💰 Vender<small>Recibes ${money(v)} FM$${p?' (90 % de lo que pagaste)':''}</small></button>`)}
+ const o=owners(F.G)[id];if(!o)return'';const ow=F.G.m[o.u],cl=clOf(ow,id),sl=shLeft(ow,id),why=cfg(x.l).clOff?'🔒 Cláusulazos cerrados durante la jornada':sl?'🛡️ Protegido '+tLeft(sl)+' más':'';
+ return shW(`<div class="fx-shh">${face(x)}<div><b>${esc(x.n)}</b><small>De ${esc(o.n)} · valor ${money(price(x))} FM$</small></div></div><button class="fx-act" onclick="fxAcDo('of')">🤝 Hacer una oferta<small>${esc(o.n)} decide si acepta</small></button><button class="fx-act clau" ${why?'disabled':''} onclick="fxAcDo('cl')">⚡ Pagar cláusula · ${money(cl)} FM$<small>${why||'Te lo llevas al instante, sin que pueda negarse'}</small></button>`)}
+const TIPS={rank:'Toca a un jugador para ver su equipo. Ahí toca una carta suya para hacerle una oferta o pagar su cláusula.',team:'Toca una carta para hacerla capitán, cambiarla o venderla. Solo los 5 titulares suman puntos.',market:'El mercado se renueva cada 3 horas con MCs y 2 mánagers (suman puntos fijos por jornada). Toca «Fichar».',contracts:'Sube la cláusula de tus MCs o ponles escudo para que nadie se los lleve. Toca uno.',act:'Lo último que pasa en tu liga.'};
 const ban=()=>{if(F.tab==='market'&&F.mt==='o')return'';const a=inbox().length,b=sent().filter(o=>(o.st||'p')!=='p').length;if(!a&&!b)return'';return `<button class="fx-alert" onclick="S.fx.mt='o';fxTab('market')">${a?'🤝 '+a+' oferta'+(a>1?'s':'')+' esperando tu respuesta':''}${a&&b?' · ':''}${b?'📬 '+b+' respuesta'+(b>1?'s':'')+' a tus ofertas':''} · VER</button>`};
 const tip=()=>ban()+`<div class="fx-hint">${F.tab==='market'&&F.mt==='o'?'Aquí ves las ofertas que recibiste y las que enviaste.':TIPS[F.tab]||''}</div>`;
 function teamV(){const m=me(),d=dr();
@@ -421,10 +519,10 @@ const clock=ms=>[ms/36e5,ms%36e5/6e4,ms%6e4/1e3].map(n=>String(Math.max(0,Math.f
 setInterval(()=>{const e=document.getElementById('fxclock');if(!e)return;const s0=+e.dataset.s||slot();e.textContent=clock((s0+1)*H12-Date.now());if(F.G&&F.G.mk&&F.G.mk.s<slot())refreshMarket()},1000);
 const medal=['🥇','🥈','🥉'];
 function actV(){const G=F.G,L=G.log||[],f=F.af||'all',js=jornadas(),nm=e=>{const x=e.id&&(mc(e.id)||mg(e.id));return x?esc(x.n):'un MC'},who=e=>e.k==='trade'?e.to:e.u;
- const buys=L.filter(e=>(e.k==='buy'||e.k==='trade')&&e.v),star=[...buys].sort((a,b)=>b.v-a.v)[0],cnt={};L.forEach(e=>{if(e.u)cnt[e.u]=(cnt[e.u]||0)+1});
+ const buys=L.filter(e=>(e.k==='buy'||e.k==='trade'||e.k==='claus')&&e.v),star=[...buys].sort((a,b)=>b.v-a.v)[0],cnt={};L.forEach(e=>{if(e.u)cnt[e.u]=(cnt[e.u]||0)+1});
  const busy=Object.entries(cnt).sort((a,b)=>b[1]-a[1])[0],last=js[0],best=last&&Object.values(G.m).map(m=>({u:m.u,p:jPts(m,last)})).sort((a,b)=>b.p-a.p)[0];
  const hl=[best&&best.p>0?`<div><small>⭐ MEJOR JORNADA</small><b>${esc(best.u)}</b><em>${best.p} pts · J${last.j} ${LG[last.l][0]}</em></div>`:'',star?`<div><small>💰 MAYOR FICHAJE</small><b>${esc(who(star))}</b><em>${nm(star)} · ${short(star.v)}</em></div>`:'',busy?`<div><small>🔥 MÁS ACTIVO</small><b>${esc(busy[0])}</b><em>${busy[1]} movimientos</em></div>`:''].join('');
- const TX={join:e=>['🙌','se unió a la liga'],xi:e=>['📋','guardó su alineación'],buy:e=>['🟢',`fichó a <strong>${nm(e)}</strong> por <strong>${short(e.v)}</strong>`],sell:e=>['🔴',`vendió a <strong>${nm(e)}</strong> por <strong>${short(e.v)}</strong>`],trade:e=>['🤝',`vendió a <strong>${nm(e)}</strong> a <strong>${esc(e.to)}</strong> por <strong>${short(e.v)}</strong>`],offer:e=>['💬',`ofertó <strong>${short(e.v)}</strong> a <strong>${esc(e.to)}</strong> por <strong>${nm(e)}</strong>`],buyg:e=>['🟢',`fichó al mánager <strong>${nm(e)}</strong> por <strong>${short(e.v)}</strong>`],sellg:e=>['🔴',`vendió al mánager <strong>${nm(e)}</strong> por <strong>${short(e.v)}</strong>`],drop:e=>['💵',`se llevó el billete de <strong>${short(e.v)}</strong>`],rej:e=>['✖️',`rechazó la oferta de <strong>${esc(e.to)}</strong> por <strong>${nm(e)}</strong>`]},FL={m:['buy','sell','buyg','sellg','trade','offer','rej','drop']};
+ const TX={join:e=>['🙌','se unió a la liga'],xi:e=>['📋','guardó su alineación'],buy:e=>['🟢',`fichó a <strong>${nm(e)}</strong> por <strong>${short(e.v)}</strong>`],sell:e=>['🔴',`vendió a <strong>${nm(e)}</strong> por <strong>${short(e.v)}</strong>`],trade:e=>['🤝',`vendió a <strong>${nm(e)}</strong> a <strong>${esc(e.to)}</strong> por <strong>${short(e.v)}</strong>`],offer:e=>['💬',`ofertó <strong>${short(e.v)}</strong> a <strong>${esc(e.to)}</strong> por <strong>${nm(e)}</strong>`],claus:e=>['⚡',`pagó la cláusula de <strong>${nm(e)}</strong> a <strong>${esc(e.to)}</strong> por <strong>${short(e.v)}</strong>`],buyg:e=>['🟢',`fichó al mánager <strong>${nm(e)}</strong> por <strong>${short(e.v)}</strong>`],sellg:e=>['🔴',`vendió al mánager <strong>${nm(e)}</strong> por <strong>${short(e.v)}</strong>`],drop:e=>['💵',`se llevó el billete de <strong>${short(e.v)}</strong>`],rej:e=>['✖️',`rechazó la oferta de <strong>${esc(e.to)}</strong> por <strong>${nm(e)}</strong>`]},FL={m:['buy','sell','buyg','sellg','claus','trade','offer','rej','drop']};
  const ev=L.filter(e=>TX[e.k]&&(f==='all'||(FL[f]||[]).includes(e.k))).map(e=>{const [i,t]=TX[e.k](e),x=e.id&&mc(e.id);return {ts:e.ts,h:`<div class="fx-ev">${av(e.u)}<div><b>${esc(e.u)}</b><small class="t">${i} ${t}</small></div>${x&&e.v?`<span class="fx-evmc">${face(x)}<em>${short(e.v)}</em></span>`:''}<time>${ago(e.ts)}</time></div>`}});
  const jr=(f==='all'||f==='j')?js.map(x=>{const rows=Object.values(G.m).map(m=>({m,p:jPts(m,x)})).sort((a,b)=>b.p-a.p);return {ts:x.ts,h:`<div class="fx-jc"><div class="fx-jh"><span class="fx-av">${LG[x.l][1]}</span><div><b>Jornada ${x.j} · ${LG[x.l][0]}</b><small>Resultados de la liga</small></div><time>${ago(x.ts)}</time></div>${rows.map((r,i)=>`<div class="fx-jr ${r.m.u===S.me.u?'me':''}"><i>${medal[i]||i+1}</i>${av(r.m.u)}<span>${esc(r.m.u)}</span><strong>${r.p} pts</strong></div>`).join('')}</div>`}}):[];
  const items=(f==='j'?jr:[...ev,...jr]).sort((a,b)=>b.ts-a.ts);
@@ -432,9 +530,9 @@ function actV(){const G=F.G,L=G.log||[],f=F.af||'all',js=jornadas(),nm=e=>{const
 const hoodie=`<svg class="fx-hoodie" viewBox="0 0 240 250" aria-hidden="true"><defs><linearGradient id="fxhg" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#2b2740"/><stop offset="1" stop-color="#08070d"/></linearGradient></defs><path d="M82 46Q82 6 120 6T158 46L200 66Q218 76 224 104L236 190L200 198L184 128V240H56V128L40 198L4 190L16 104Q22 76 40 66Z" fill="url(#fxhg)" stroke="#FF4B55" stroke-width="3" stroke-linejoin="round"/><path d="M88 48Q90 18 120 18T152 48Q140 76 120 78Q100 76 88 48Z" fill="#05040a" stroke="#FF4B55" stroke-width="3"/><path d="M56 150L40 198M184 150L200 198" stroke="#FF4B55" stroke-width="6"/><path d="M106 76v34M134 76v34" stroke="#fff" stroke-width="3" stroke-linecap="round"/><path d="M78 188h84l14 34H64Z" fill="none" stroke="#3a3556" stroke-width="3"/><text x="120" y="142" text-anchor="middle" font-family="Impact,'Arial Black',sans-serif" font-size="31" fill="#fff">FANTASY</text><text x="120" y="173" text-anchor="middle" font-family="Impact,'Arial Black',sans-serif" font-size="28" fill="#FF4B55">FMS</text></svg>`;
 function homeV(){const g=fant().lg||{};return `<div class="fx-hero"><small>FREESTYLE MASTER SERIES</small><h1>FANTASY <span>FMS</span></h1></div>${msgH()}${hd('Mis ligas')}${Object.entries(g).map(([k,n])=>`<button class="fx-mine" onclick="fxOpen('${k}')">${ic('ligas',28)}<span><b>${esc(n)}</b><small>${k}</small></span><i>›</i></button>`).join('')}${opt('ligas','<em>Crea</em> una liga','Invita a tus amigos y compite',"fxTo('new')",'#FF4B55')}${opt('add','<em>Únete</em> a una liga','Entra con un código',"fxTo('join')",'#4F7DFF')}${isAdmin()?'<button class="fx-line" onclick="fxAdm()">Panel Fantasy</button>':''}`}
 function leagueV(){const G=F.G;if(!G||!me()||!ready())return `${hd('Liga','home')}${msgH()}<div class="fx-note">Cargando…</div>`;
- const title={rank:'Clasificación',team:'Mi equipo',market:'Mercado',act:'Actividad'}[F.tab];
- return `<header class="fx-top"><button class="fx-ib" onclick="fxTo('home')" aria-label="Mis ligas">${ic('back')}</button><div><b>FANTASY <span>${esc(G.name)}</span></b><small>${title}</small></div><button class="fx-ib" onclick="fxTo('invite')" aria-label="Invitar">${ic('add')}</button></header>${msgH()}${tip()}${F.tab==='team'?teamV():{rank:rankV,market:marketV,act:actV}[F.tab]()}
- <nav class="fx-bar">${[['ligas','Mis ligas'],['rank','Clasificación'],['team','Equipo'],['market','Mercado'],['act','Actividad']].map(([k,t])=>`<button class="${F.tab===k?'on':''}" onclick="${k==='ligas'?"fxTo('home')":`fxTab('${k}')`}">${ic(k)}<span>${t}</span>${k==='market'&&pend()?`<em class="fx-bd">${pend()}</em>`:''}</button>`).join('')}</nav><div id="fxdrop">${dropHTML()}</div>${F.ac?acSheet():''}${F.of?ofSheet():''}${F.sw?swSheet():''}`}
+ const title={rank:'Clasificación',team:'Mi equipo',market:'Mercado',contracts:'Contratos',act:'Actividad'}[F.tab];
+ return `<header class="fx-top"><button class="fx-ib" onclick="fxTo('home')" aria-label="Mis ligas">${ic('back')}</button><div><b>FANTASY <span>${esc(G.name)}</span></b><small>${title}</small></div><button class="fx-ib" onclick="fxTo('invite')" aria-label="Invitar">${ic('add')}</button></header>${msgH()}${tip()}${F.tab==='team'?teamV():{rank:rankV,market:marketV,contracts:contractsV,act:actV}[F.tab]()}
+ <nav class="fx-bar">${[['ligas','Mis ligas'],['rank','Clasificación'],['team','Equipo'],['market','Mercado'],['contracts','Contratos'],['act','Actividad']].map(([k,t])=>`<button class="${F.tab===k?'on':''}" onclick="${k==='ligas'?"fxTo('home')":`fxTab('${k}')`}">${ic(k)}<span>${t}</span>${k==='market'&&pend()?`<em class="fx-bd">${pend()}</em>`:''}${k==='contracts'&&lostNow()?'<em class="fx-bd">!</em>':''}</button>`).join('')}</nav><div id="fxdrop">${dropHTML()}</div>${F.ac?acSheet():''}${F.ct?ctSheet():''}${F.of?ofSheet():''}${F.sw?swSheet():''}`}
 function fantasyV(){listen();let b;
  if(!S.me)b=`${hd('Fantasy FMS')}<div class="fx-note">Inicia sesión para jugar.</div>`;
  else if(F.A&&isAdmin())b=`${hd('Panel Fantasy')}${msgH()}${admV()}`;

@@ -609,7 +609,7 @@ const mgCorner=(m,mode)=>{const L=(m.mg||[]).map(mg).filter(Boolean);
  return `<div class="fx-mgk">${L.length?L.map(chip).join(''):empty}</div>`};
 function stage(m,mode,d){const T=d?d.t:m.t,B=d?d.b:(m.b||[]),cap=d?d.c:m.c,t=T.map(mc).filter(Boolean),bn=B.map(mc).filter(Boolean),
  on=x=>mode?`fxAc('${x.id}')`:'',
- cards=[0,1,2,3,4].map(i=>{const x=t[i];return x?pc(x,cap===x.id,'',on(x)):(mode==='offer'?`<div class="fx-pc empty"><span>–</span>Vacío</div>`:`<button class="fx-pc empty" onclick="fxTab('market')"><span>＋</span>Fichar</button>`)}),
+ cards=[0,1,2,3,4].map(i=>{const x=t[i];return x?pc(x,cap===x.id,mode==='edit'?`<div class="fx-tp">${mcTotal(x)} pts</div>`:'',on(x)):(mode==='offer'?`<div class="fx-pc empty"><span>–</span>Vacío</div>`:`<button class="fx-pc empty" onclick="fxTab('market')"><span>＋</span>Fichar</button>`)}),
  bench=mode==='edit'?`<div class="fx-bench"><small>BANCO · NO SUMAN PUNTOS</small><div>${[0,1].map(i=>bn[i]?pc(bn[i],false,'',on(bn[i])):`<button class="fx-pc empty" onclick="fxTab('market')"><span>＋</span>Fichar</button>`).join('')}</div></div>`:(bn.length?`<div class="fx-bench"><small>BANCO</small><div>${bn.map(x=>pc(x,false,'',on(x))).join('')}</div></div>`:'');
  return `<div class="fx-stage">${mode===undefined?'':mgCorner(m,mode)}<div>${cards.slice(0,2).join('')}</div><div>${cards[2]}</div><div>${cards.slice(3).join('')}</div></div>${bench}`}
 /* menú al tocar una carta */
@@ -731,7 +731,7 @@ html.fx-lg #nav,html.fx-lg #top{display:none!important}html.fx-lg .fx{padding-bo
 .fx .fx-save .go,.fx .fx-two2 .go{background:#FF4B55;border:2px solid #fff;box-shadow:3px 3px 0 #FFD400}.fx .fx-two2 button{box-shadow:none}
 .fx-sheet{border-top:5px solid #FFD400}
 .fx-hint{background:#FFD400;color:#111;font-weight:800;border-radius:6px;padding:8px 12px;margin:2px 0 12px;transform:rotate(-.5deg)}
-.fx-pc{filter:drop-shadow(0 4px 0 rgba(0,0,0,.55))}.fx-pc.cap .img{box-shadow:inset 0 0 0 3px #FFD400}.fx-pc .img{border-bottom:3px solid var(--c)}
+.fx-pc{filter:drop-shadow(0 4px 0 rgba(0,0,0,.55))}.fx-pc.cap .img{box-shadow:inset 0 0 0 3px #FFD400}.fx-pc .img{border-bottom:3px solid var(--c)}.fx-pc .pr:not(:last-child){border-radius:0}.fx-pc .fx-tp{background:#FFD400;color:#111;border-radius:0 0 8px 8px;font-weight:900;font-size:13px;line-height:22px;font-variant-numeric:tabular-nums}
 .fx-rank i{font:italic 900 22px Impact,'Arial Black',sans-serif}.fx-rank details:first-child i{color:#e0a800}
 .fx .fx-in,.fx input[type=number],.fx input[type=text],.fx input[type=datetime-local],.fx select{border:2px solid #4a4568;border-radius:10px}
 .fx-hl>div,.fx-jc,.fx-of{border-radius:12px;box-shadow:3px 3px 0 #000}

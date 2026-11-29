@@ -127,6 +127,25 @@ html.fx-lg .fx{padding-bottom:112px}
 .fx-sheet::before{content:'';display:block;width:44px;height:4px;border-radius:4px;background:#3d3860;margin:0 auto 12px}
 @keyframes fxup{from{transform:translateY(46px);opacity:0}}
 @media (prefers-reduced-motion:reduce){.fx-sheet,.fx-bill{animation:none!important}.fx button{transition:none}}
+
+/* ===== Panel de administrador en 3 pasos ===== */
+.fx-stat{margin:10px 0;padding:11px;border-radius:12px;background:#0e0d1a;border:1px solid rgba(255,255,255,.08);text-align:center;font-weight:800;font-size:14px}
+.fx-stp{margin:12px 0;padding:14px;border-radius:16px;background:linear-gradient(135deg,#1e1b33,#121022);border:1px solid rgba(255,255,255,.08);box-shadow:0 8px 22px rgba(0,0,0,.35)}
+.fx .fx-stp>h3{display:flex;align-items:center;gap:10px;margin:0 0 6px;font-size:17px;color:#fff}
+.fx-stp>h3 i{flex:none;width:34px;height:34px;display:grid;place-items:center;border-radius:50%;background:#FFD400;color:#15110a;font:400 20px/1 'Anton',Impact,sans-serif}
+.fx-stp>p{margin:0 0 10px;font-size:13px;line-height:1.4;color:#cfcbe6}
+.fx-stp.done{border-color:#2f9e78}.fx-stp.done>h3 i{background:#2EE6A6}
+.fx-rjb{display:flex;align-items:center;justify-content:center;gap:14px;margin:4px 0 10px}.fx-rjb b{font:400 20px 'Anton',Impact,sans-serif;letter-spacing:.5px}
+.fx .fx-rjb .fx-ib{border:1.5px solid rgba(255,255,255,.18);border-radius:50%;font-size:22px;color:#fff}
+.fx-rs{margin-bottom:6px;border-radius:12px;background:#171528;border:1px solid #2d2946;overflow:hidden}.fx-rs.has{border-color:rgba(255,212,0,.4)}
+.fx .fx-rh{display:flex;align-items:center;gap:8px;width:100%;padding:12px;background:none;border:0;color:#fff;text-align:left;font-weight:700}
+.fx-rh span{margin-left:auto;font-size:12px;color:#9d99b8}.fx-rs.has .fx-rh span{color:#FFD400;font-weight:800}.fx-rh i{font-style:normal;color:#7d7996}
+.fx-sps{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:2px 12px 12px}
+.fx-sp small{display:block;margin-bottom:3px}.fx-sp small em{font-style:normal;color:#FFD400}
+.fx-sp>div{display:flex;align-items:center;justify-content:space-between;gap:6px;padding:4px;border-radius:10px;background:#0e0d1a}
+.fx .fx-sp button{width:38px;height:38px;padding:0;border:0;border-radius:9px;background:#2b2748;color:#fff;font-size:21px;font-weight:800}
+.fx .fx-sp button:active{transform:scale(.9)}.fx .fx-sp b{font:400 21px 'Anton',Impact,sans-serif}
+.fx-sx{grid-column:1/3;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
 </style>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Anton&family=Outfit:wght@500;700;800&display=swap" rel="stylesheet">
 </head><body>
@@ -499,7 +518,7 @@ window.fxResults=()=>{const c=clone(F.A),j=F.rj,r=c.res[j]||{},played=c.mcs.filt
  if(!played.length){F.msg='Carga al menos un resultado.';return R()}if(!confirm('¿Publicar la jornada '+j+'? Se actualizan puntos y precios.'))return;
  const pt=played.map(m=>r[m.id].ptb||0).filter(Boolean),avg=pt.reduce((a,b)=>a+b,0)/(pt.length||1),u=c.rules.up,old=c.d[j]||{},nd={};
  c.mcs.forEach(m=>{const x=r[m.id];let delta=0;if(played.includes(m))delta=KS.reduce((a,k)=>a+(x[k]||0)*u[k],0)+(x.mvp?u.mvp:0)+(x.ptb?(x.ptb-avg)*u.ptb:0);const b=m.price-(old[m.id]||0);m.price=Math.round(Math.min(c.rules.max,Math.max(c.rules.min,b+delta))/1e4)*1e4;nd[m.id]=m.price-b});
- c.d[j]=nd;if(!c.at[j])c.at[j]=c.lock&&c.lock<=Date.now()?c.lock:Date.now();if(j===c.j){c.j++;c.lock=0;F.rj=c.j}publish(c,'✓ Jornada '+j+' publicada')};
+ c.d[j]=nd;c.clOff=false;if(!c.at[j])c.at[j]=c.lock&&c.lock<=Date.now()?c.lock:Date.now();if(j===c.j){c.j++;c.lock=0;F.rj=c.j}publish(c,'✓ Jornada '+j+' publicada · cláusulazos abiertos')};
 const inp=(path,v,type='number')=>`<input type="${type}" value="${esc(String(v??''))}" oninput="fxA('${path}',${type==='number'?'+this.value':'this.value'})">`;
 /* ---- Billete de 500.000 FM$ cada 30 minutos ---- */
 const DROPAMT=5e5,DROPEVERY=18e5,DROPWIN=18e4,WINSHOW=45e3;
@@ -528,16 +547,32 @@ window.fxGift=async()=>{if(!isAdmin()||F.busy)return;const f=F.gf||{},amt=Math.r
  F.busy=true;try{await FB.fm.updateDoc(ref(x.g),{[`m.${x.u}.cash`]:FB.fm.increment(amt)});x.cash+=amt;F.us.sort((a,b)=>b.cash-a.cash);F.gf={n:'',amt:'',k:''};F.msg='✓ Regalaste FM$ '+money(amt)+' a '+x.n}catch(e){F.msg=err(e)}F.busy=false;R();window.scrollTo(0,0)};
 const ulist=()=>{const q=(F.uq||'').toLowerCase(),L=(F.us||[]).filter(x=>!q||x.n.toLowerCase().includes(q));return L.map(x=>`<div class="fx-ur" onclick="fxPick('${x.g}','${x.u}')"><span>${esc(x.n)}<small>${esc(x.gn)}</small></span><b>${money(x.cash)} FM$</b></div>`).join('')||'<div class="fx-note">Sin resultados.</div>'};
 const ubox=()=>{const o=F.open==='u',tot=(F.us||[]).reduce((a,x)=>a+x.cash,0);return `<div class="fx-box"><button class="fx-sum" onclick="fxUOpen()">💰 Dinero de usuarios<i>${o?'▴':'▾'}</i></button>${o?`<h4>Regalar FM$</h4><label>Usuario (escribe el nombre o tócalo en la lista)<input type="text" value="${esc(F.gf.n)}" oninput="fxGf('n',this.value)"></label><label>Monto (FM$)<input type="number" inputmode="numeric" value="${esc(F.gf.amt)}" oninput="fxGf('amt',this.value)"></label><button class="fx-go" onclick="fxGift()">Regalar</button><h4>Saldo de cada usuario${F.us?' ('+F.us.length+' · total '+money(tot)+' FM$)':''}</h4><button class="fx-b" onclick="fxUsers()">${F.ul?'Cargando…':'Actualizar'}</button><label>Buscar<input type="text" value="${esc(F.uq)}" oninput="fxUq(this.value)"></label><div id="fxul">${F.us?ulist():''}</div>`:''}</div>`};
-function admV(){const A=F.A,j=F.rj,r=A.res[j]||{},dt=A.lock?new Date(A.lock-new Date().getTimezoneOffset()*6e4).toISOString().slice(0,16):'';
+function admAdv(){const A=F.A,j=F.rj,r=A.res[j]||{},dt=A.lock?new Date(A.lock-new Date().getTimezoneOffset()*6e4).toISOString().slice(0,16):'';
  const box=(k,t,b)=>`<div class="fx-box"><button class="fx-sum" onclick="S.fx.open=S.fx.open==='${k}'?'':'${k}';R()">${t}<i>${F.open===k?'▴':'▾'}</i></button>${F.open===k?b:''}</div>`;
- return `<div class="fx-chips">${Object.entries(LG).map(([k,v])=>`<button class="${k===F.l?'on':''}" onclick="fxAdmL('${k}')">${v[1]} ${v[0]}</button>`).join('')}</div>
- ${ubox()}
+ return `${ubox()}
  ${box('j','📅 Jornada',`<label>Próxima jornada ${inp('j',A.j)}</label><label>Hora de inicio (corte de puntos, tu hora)<input type="datetime-local" value="${dt}" onchange="fxA('lock',this.value?new Date(this.value).getTime():0)"></label>`)}
- ${box('r','📊 Resultados',`<label>Jornada<input type="number" min="1" value="${j}" onchange="S.fx.rj=+this.value;R()"></label>${A.mcs.filter(m=>m.on||r[m.id]).map(m=>`<div class="fx-res"><b>${esc(m.n)}</b><div>${KS.map((k,i)=>`<label>${KL[i]}${inp(`res.${j}.${m.id}.${k}`,(r[m.id]||{})[k]||'')}</label>`).join('')}<label>PTB${inp(`res.${j}.${m.id}.ptb`,(r[m.id]||{}).ptb||'')}</label></div><label class="fx-ck"><input type="checkbox" ${(r[m.id]||{}).mvp?'checked':''} onchange="fxA('res.${j}.${m.id}.mvp',this.checked)"> MVP</label></div>`).join('')}<button class="fx-go" onclick="fxResults()">Publicar jornada ${j}</button>`)}
  ${box('m','🎤 MCs, precios y fotos',A.mcs.map((m,i)=>`<div class="fx-ed"><label class="fx-ph">${photo(m)}<input type="file" accept="image/*" hidden onchange="fxImg(${i},this.files[0])"></label><div>${inp(`mcs.${i}.n`,m.n,'text')}${inp(`mcs.${i}.price`,m.price)}<label class="fx-ck"><input type="checkbox" ${m.on?'checked':''} onchange="fxA('mcs.${i}.on',this.checked)"> Disponible</label></div></div>`).join('')+`<button class="fx-b" onclick="fxAdd()">＋ Añadir MC</button>`)}
  ${F.l==='es'?box('mg','🧑‍💼 Mánagers (valen para todas las ligas)',`<small>Al cambiar el nivel se recalculan precio y puntos; luego puedes ajustarlos a mano.</small>${(A.mg=A.mg||[]).map((g,i)=>`<div class="fx-ed"><label class="fx-ph">${photo(g)}<input type="file" accept="image/*" hidden onchange="fxMgImg(${i},this.files[0])"></label><div>${inp(`mg.${i}.n`,g.n,'text')}<label>Nivel de leyenda (1-10)<input type="number" min="1" max="10" step="0.5" value="${esc(String(g.lv))}" onchange="fxMgLv(${i},this.value)"></label><label>Precio (FM$)${inp(`mg.${i}.price`,g.price)}</label><label>Puntos fijos por jornada${inp(`mg.${i}.pts`,g.pts)}</label><label class="fx-ck"><input type="checkbox" ${g.on!==false?'checked':''} onchange="fxA('mg.${i}.on',this.checked)"> Disponible</label></div></div>`).join('')}<button class="fx-b" onclick="fxMgAdd()">＋ Añadir mánager</button>`):`<div class="fx-note">Los mánagers y sus fotos se editan en la pestaña 🇪🇸 España; valen para todas las ligas.</div>`}
  ${box('g','⚙️ Economía y puntos',`<label class="fx-ck"><input type="checkbox" ${A.clOff?'checked':''} onchange="fxA('clOff',this.checked)"> 🔒 Cerrar cláusulazos de esta liga (durante la jornada)</label>${F.l==='es'?`<label>Presupuesto inicial (todas las ligas)${inp('rules.budget',A.rules.budget)}</label>`:''}<label>Precio mínimo ${inp('rules.min',A.rules.min)}</label><label>Precio máximo ${inp('rules.max',A.rules.max)}</label><h4>Puntos</h4>${Object.keys(A.rules.p).map(k=>`<label>${RN[k]}${inp('rules.p.'+k,A.rules.p[k])}</label>`).join('')}<h4>Cambio de precio</h4>${Object.keys(A.rules.up).map(k=>`<label>${RN[k]}${inp('rules.up.'+k,A.rules.up[k])}</label>`).join('')}`)}
- <button class="fx-go" onclick="fxSaveA()">Guardar cambios</button><button class="fx-b" onclick="S.fx.A=null;S.fx.msg='';R()">Salir del panel</button>`}
+ <button class="fx-go" onclick="fxSaveA()">Guardar cambios</button>`}
+/* ---- Panel de administrador SIMPLE: 3 pasos por jornada ---- */
+window.fxStart=()=>{if(!confirm('¿Empezar la jornada '+F.A.j+'? Se congelan los equipos para los puntos y se cierran los cláusulazos.'))return;const c=clone(F.A);c.lock=Date.now();c.clOff=true;F.rj=c.j;publish(c,'🔒 Jornada '+c.j+' en curso')};
+window.fxUnstart=()=>{if(!confirm('¿Cancelar el inicio? Se vuelven a abrir los cláusulazos.'))return;const c=clone(F.A);c.lock=0;c.clOff=false;publish(c,'Inicio cancelado')};
+window.fxStep=(id,k,d)=>{const r=F.A.res[F.rj]=F.A.res[F.rj]||{},x=r[id]=r[id]||{};x[k]=Math.max(0,(x[k]||0)+d);R()};
+window.fxRo=id=>{S.fx.ro=S.fx.ro===id?'':id;R()};
+window.fxRj=d=>{F.rj=Math.max(1,F.rj+d);S.fx.ro='';R()};
+window.fxDraft=()=>publish(clone(F.A),'✓ Puntos guardados (todavía sin publicar)');
+function admV(){const A=F.A,j=F.rj,r=A.res[j]||{},now=Date.now(),on=A.lock&&A.lock<=now,fmt=t=>new Date(t).toLocaleString('es-ES',{weekday:'short',hour:'2-digit',minute:'2-digit'}),
+ stat=on?'🔒 En curso desde '+fmt(A.lock):A.lock?'⏰ Empieza '+fmt(A.lock):'🟢 Esperando que empiece',
+ rows=A.mcs.filter(m=>m.on||r[m.id]).map(m=>{const x=r[m.id]||{},p=mcPts(A,j,m.id),open=F.ro===m.id,has=KS.some(k=>x[k])||x.ptb||x.mvp;
+  return `<div class="fx-rs ${has?'has':''}"><button class="fx-rh" onclick="fxRo('${m.id}')"><b>${esc(m.n)}</b><span>${has?p+' pts':'sin puntos'}</span><i>${open?'▴':'▾'}</i></button>${open?`<div class="fx-sps">${KS.map((k,i)=>`<div class="fx-sp"><small>${KL[i]} <em>×${A.rules.p[k]}</em></small><div><button onclick="fxStep('${m.id}','${k}',-1)" aria-label="Quitar">−</button><b>${x[k]||0}</b><button onclick="fxStep('${m.id}','${k}',1)" aria-label="Sumar">＋</button></div></div>`).join('')}<div class="fx-sx"><label class="fx-ck"><input type="checkbox" ${x.mvp?'checked':''} onchange="fxA('res.${j}.${m.id}.mvp',this.checked);R()"> MVP</label><label>PTB (opcional)${inp(`res.${j}.${m.id}.ptb`,x.ptb||'')}</label></div></div>`:''}</div>`}).join('');
+ return `<div class="fx-chips">${Object.entries(LG).map(([k,v])=>`<button class="${k===F.l?'on':''}" onclick="fxAdmL('${k}')">${v[1]} ${v[0]}</button>`).join('')}</div>
+ <div class="fx-stat">${LG[F.l][1]} Jornada ${A.j} · ${stat}</div>
+ <div class="fx-stp ${on?'done':''}"><h3><i>1</i>Empezar la jornada</h3><p>${on?'Los equipos están congelados y los cláusulazos cerrados.':'Al empezar se congelan los equipos (los cambios de los usuarios ya no cuentan) y se cierran los cláusulazos.'}</p>${on?`<button class="fx-b" onclick="fxUnstart()">Cancelar inicio</button>`:`<button class="fx-go" onclick="fxStart()">▶ Empezar jornada ${A.j}</button>`}</div>
+ <div class="fx-stp"><h3><i>2</i>Poner los puntos</h3><p>Toca un MC y suma lo que pasó en sus batallas. Los puntos se calculan solos.</p><div class="fx-rjb"><button class="fx-ib" onclick="fxRj(-1)" aria-label="Jornada anterior">‹</button><b>Jornada ${j}</b><button class="fx-ib" onclick="fxRj(1)" aria-label="Jornada siguiente">›</button></div>${rows||'<div class="fx-note">No hay MCs disponibles en esta liga.</div>'}<button class="fx-b" onclick="fxDraft()">💾 Guardar sin publicar</button></div>
+ <div class="fx-stp"><h3><i>3</i>Publicar</h3><p>Se suman los puntos, cambian los precios y se abren los cláusulazos. Revisa antes: no se puede deshacer.</p><button class="fx-go" onclick="fxResults()">✅ Publicar jornada ${j}</button></div>
+ <div class="fx-box"><button class="fx-sum" onclick="S.fx.adv=!S.fx.adv;R()">⚙️ Ajustes avanzados<i>${F.adv?'▴':'▾'}</i></button>${F.adv?`<div class="fx-note">MCs, fotos, mánagers, dinero y reglas. Para jugar la jornada no hace falta tocar nada de aquí.</div>${admAdv()}`:''}</div>
+ <button class="fx-b" onclick="S.fx.A=null;S.fx.msg='';R()">Salir del panel</button>`}
 
 /* ---- Vistas ---- */
 const I={contracts:'M7 3h8l4 4v14H7z M15 3v4h4 M10 12h6 M10 16h5',ligas:'M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0zM7 6H4a3 3 0 0 0 3 4M17 6h3a3 3 0 0 1-3 4',rank:'M4 21V11h5v10M9 21V4h6v17M15 21v-7h5v7M3 21h18',team:'M12 3a3.5 3.5 0 0 1 3.5 3.5v5a3.500 3.500 0 0 1-7 0v-5A3.500 3.500 0 0 1 12 3zM5 11a7 7 0 0 0 14 0M12 18v3M8 21h8',market:'M3 7h18v13H3zM8 7V4h8v3M7 16l3-3 3 2 4-4',act:'M6 4h12v17H6zM9 3h6v3H9zM9 11h6M9 15h6',add:'M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM2 21a7 7 0 0 1 12-5M18 14v7M14.500 17.500h7',back:'M15 5l-7 7 7 7'};

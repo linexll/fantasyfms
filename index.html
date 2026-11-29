@@ -69,6 +69,13 @@ html,body{margin:0;background:#02010a;color:#fff;font:15px/1.45 system-ui,-apple
 .fx-bu.me{align-self:flex-end;background:#FF4B55;color:#fff;border-bottom-right-radius:4px}.fx-bu.mc{align-self:flex-start;background:#25223d;color:#fff;border-bottom-left-radius:4px}
 .fx-opts{display:flex;flex-direction:column;gap:6px;max-height:28vh;overflow-y:auto;margin-bottom:10px;padding-top:6px;border-top:1px solid #2d2946}
 .fx-opts button{padding:9px 12px;border-radius:12px;border:1px solid #3a3558;background:#171528;color:#fff;font-size:13px;text-align:left}.fx-opts button[disabled]{opacity:.45}
+
+/* ===== Chat: botones con espacio (antes se aplastaban) ===== */
+.fx-chat>*,.fx-opts>*{flex:none!important}
+.fx-ct .fx-chat{gap:8px;min-height:90px;max-height:30vh;padding:10px 8px;border-radius:12px;background:#0e0d1a;margin-bottom:6px}
+.fx-ct .fx-opts{display:flex;flex-direction:column;gap:8px;max-height:34vh;overflow-y:auto;padding:2px 2px 6px;border:0;margin-bottom:12px;-webkit-overflow-scrolling:touch}
+.fx-ct .fx-opts button{display:block;width:100%;min-height:44px;padding:11px 14px;border-radius:14px;line-height:1.3;white-space:normal;text-align:left;font-size:13.5px;font-weight:600}
+.fx-ct .fx-opts button:active{background:#25223d}
 </style>
 </head><body>
 <div id="app"></div>
@@ -265,10 +272,10 @@ const drop=(m,id)=>{let t=m.t.filter(i=>i!==id),b=(m.b||[]).filter(i=>i!==id);wh
 const addTo=(m,id)=>m.t.length<STARTERS?{t:[...m.t,id],b:m.b||[]}:{t:m.t,b:[...(m.b||[]),id]};
 
 /* ===== CLÁUSULAS, ESCUDOS Y CONTRATOS ===== */
-const DAYMS=864e5,CLK=1.5,CLMAX=3,CLTAX=.1,SH12=2e5,SH24=35e4,MINSQ=5,RAISE=[25e4,5e5,1e6];
+const DAYMS=864e5,CLK=1.5,CLMAX=3,CLTAX=.1,SH12=2e5,SH24=35e4,MINSQ=2,RAISE=[25e4,5e5,1e6];
 const omit=(o,k)=>{const r={...(o||{})};delete r[k];return r};
 const clCap=x=>Math.round(price(x)*CLMAX/5e4)*5e4;
-const clOf=(m,id)=>{const x=mc(id);if(!x)return 0;const base=(m.pp||{})[id]||price(x),def=Math.round(base*CLK/5e4)*5e4;return Math.min(Math.max((m.cl||{})[id]||0,def),clCap(x))};
+const clOf=(m,id)=>{const x=mc(id);if(!x)return 0;return Math.min(Math.max((m.cl||{})[id]||0,price(x)),clCap(x))};
 const shLeft=(m,id)=>Math.max(0,((m.sh||{})[id]||0)-Date.now());
 const tLeft=ms=>{const t=Math.ceil(ms/6e4),h=Math.floor(t/60);return h?h+' h '+(t%60)+' min':t+' min'};
 const acq=(e,id)=>({...e,cl:omit(e.cl,id),sh:{...(e.sh||{}),[id]:Date.now()+DAYMS}});
@@ -279,14 +286,12 @@ window.fxClaus=id=>{const x=mc(id),o=owners(F.G)[id],ow=o&&F.G.m[o.u];if(!x||!ow
   if(cfg(x.l).clOff)throw new Error('🔒 Los cláusulazos de esta liga están cerrados mientras dura la jornada.');
   const a0=G.m[uid()],w=G.m[o2.u],c=clOf(w,id),sl=shLeft(w,id);
   if(sl)throw new Error('🛡️ Ese MC está protegido '+tLeft(sl)+' más.');
-  if(Date.now()-(a0.lc||0)<DAYMS)throw new Error('Solo 1 cláusulazo cada 24 h. Podrás otro en '+tLeft(DAYMS-(Date.now()-(a0.lc||0)))+'.');
-  if(Date.now()-(w.lr||0)<DAYMS)throw new Error(o2.n+' ya perdió un MC hoy. Déjalo respirar 24 h.');
   if(sq(w).length<=MINSQ)throw new Error(o2.n+' se quedaría con menos de '+MINSQ+' MCs.');
   if(sq(a0).length>=MAXSQ)throw new Error('Tienes 7 MCs: vende uno primero.');
   if(a0.cash<c)throw new Error('No te alcanza el saldo.');
   const r=drop(w,id),opp=omit(w.pp,id),ad=addTo(a0,id),now=Date.now();
-  return {[`m.${uid()}`]:{...acq(entry(a0,ad.t,a0.c||id,a0.cash-c,ad.b,{...(a0.pp||{}),[id]:c}),id),lc:now},
-   [`m.${o2.u}`]:{...entry(w,r.t,r.c,w.cash+Math.round(c*(1-CLTAX)),r.b,opp),cl:omit(w.cl,id),sh:omit(w.sh,id),lr:now},
+  return {[`m.${uid()}`]:acq(entry(a0,ad.t,a0.c||id,a0.cash-c,ad.b,{...(a0.pp||{}),[id]:price(x)}),id),
+   [`m.${o2.u}`]:{...entry(w,r.t,r.c,w.cash+Math.round(c*(1-CLTAX)),r.b,opp),cl:omit(w.cl,id),sh:omit(w.sh,id)},
    offers:(G.offers||[]).map(z=>z.mc===id&&(z.st||'p')==='p'?{...z,st:'x',rt:now}:z),log:logAdd(G,{k:'claus',id,v:c,to:o2.n})}},'⚡ ¡Cláusulazo! '+x.n+' ya es tuyo')};
 window.fxRaise=(id,a)=>act(G=>{const m=G.m[uid()];if(!sq(m).includes(id))throw new Error('Ya no tienes a ese MC.');const x=mc(id),cur=clOf(m,id),cap=clCap(x);
  if(cur>=cap)throw new Error('Ya está en el tope: 3 veces su valor.');const pay=Math.min(a,Math.ceil((cap-cur)/2/5e3)*5e3);if(m.cash<pay)throw new Error('No te alcanza el saldo.');
@@ -325,7 +330,7 @@ window.fxSay=(id,i)=>{if(S.fx.ty)return;const L=chAll()[id]||[];L.push(['u',i]);
  setTimeout(()=>{const L2=chAll()[id]||[];L2.push(['m',CHU[i].r[(hash(id)+L2.length)%2]]);chPut(id,L2);S.fx.ty='';if(S.fx.ct===id){R();chScr()}},900)};
 function chatHTML(x){const L=chAll()[x.id]||[],ty=S.fx.ty===x.id;
  const b=L.map(([w,i])=>w==='u'?`<div class="fx-bu me">${esc(chFill(CHU[i].t,x))}</div>`:`<div class="fx-bu mc"><small>${esc(x.n)}</small>${esc(chFill(CHM[i],x))}</div>`).join('')||`<div class="fx-note">Escríbele algo a ${esc(x.n)} 👇</div>`;
- return `<div class="fx-chat" id="fxchat">${b}${ty?`<div class="fx-bu mc"><small>${esc(x.n)}</small>escribiendo…</div>`:''}</div><div class="fx-opts">${CHU.map((u,i)=>`<button ${ty?'disabled':''} onclick="fxSay('${x.id}',${i})">${u.e} ${esc(chFill(u.t,x))}</button>`).join('')}</div>`}
+ return `<div class="fx-chat" id="fxchat">${b}${ty?`<div class="fx-bu mc"><small>${esc(x.n)}</small>escribiendo…</div>`:''}</div><div class="fx-ctt">Elige qué decirle<small>Toca un mensaje para enviarlo</small></div><div class="fx-opts">${CHU.map((u,i)=>`<button ${ty?'disabled':''} onclick="fxSay('${x.id}',${i})">${u.e} ${esc(chFill(u.t,x))}</button>`).join('')}</div>`}
 
 /* ===== PESTAÑA CONTRATOS ===== */
 function ctSheet(){const id=F.ct,x=mc(id),m=me();if(!x||!m||!sq(m).includes(id))return'';
@@ -340,7 +345,7 @@ function ctSheet(){const id=F.ct,x=mc(id),m=me();if(!x||!m||!sq(m).includes(id))
  <div class="fx-chips2"><button ${sl||m.cash<SH12?'disabled':''} onclick="fxShield('${id}',12)"><b>12 horas</b><small>${money(SH12)} FM$</small></button><button ${sl||m.cash<SH24?'disabled':''} onclick="fxShield('${id}',24)"><b>24 horas</b><small>${money(SH24)} FM$</small></button></div>
  <button class="fx-act" onclick="fxChat()">💬 Hablar con ${esc(x.n)}<small>Mensajes rápidos</small></button><button class="fx-b" onclick="fxCtX()">Cerrar</button>`)}
 function contractsV(){const m=me(),L=sq(m).map(mc).filter(Boolean),lost=(F.G.log||[]).filter(e=>e.k==='claus'&&e.to===m.u&&Date.now()-e.ts<DAYMS);
- const how=`<details class="fx-how"><summary>¿Cómo funcionan los cláusulazos?</summary><ul><li>💰 <b>Cláusula:</b> lo que alguien paga para quitarte un MC al instante. Empieza en 1,5 veces lo que pagaste.</li><li>⬆️ <b>Súbela:</b> pagas una cantidad y la cláusula sube el doble. Máximo 3 veces su valor.</li><li>🛡️ <b>Escudo:</b> 12 o 24 horas en que nadie puede pagar su cláusula. Todo MC que fichas llega con 24 h gratis.</li><li>🧾 <b>Impuesto:</b> quien pierde un MC cobra el 90 % de la cláusula.</li><li>🧍 <b>Mínimo ${MINSQ} MCs:</b> nadie puede quitarte uno si te quedas con menos.</li><li>⏱️ <b>Límites:</b> 1 cláusulazo cada 24 h por jugador, y nadie pierde más de 1 MC cada 24 h.</li><li>🔒 <b>En jornada:</b> el admin puede cerrar los cláusulazos.</li></ul></details>`;
+ const how=`<details class="fx-how"><summary>¿Cómo funcionan los cláusulazos?</summary><ul><li>💰 <b>Cláusula:</b> lo que alguien paga para quitarte un MC al instante. Empieza igual que su precio de mercado.</li><li>⬆️ <b>Súbela:</b> pagas una cantidad y la cláusula sube el doble. Máximo 3 veces su valor.</li><li>🛡️ <b>Escudo:</b> 12 o 24 horas en que nadie puede pagar su cláusula. Todo MC que fichas llega con 24 h gratis.</li><li>🧾 <b>Impuesto:</b> quien pierde un MC cobra el 90 % de la cláusula.</li><li>💱 <b>Si lo vendes:</b> recibes el 90 % de lo que pagaste. Subir la cláusula no cambia eso.</li><li>🧍 <b>Límites:</b> a nadie le pueden quitar MCs cuando le quedan ${MINSQ}. Y con ${MAXSQ} MCs en tu plantilla ya no puedes fichar ni pagar cláusulas.</li><li>🔒 <b>En jornada:</b> el admin puede cerrar los cláusulazos.</li></ul></details>`;
  const rows=L.map(x=>{const sl=shLeft(m,x.id);return `<div class="fx-row fx-ctr" style="--c:${LG[x.l][4]}" onclick="fxCt('${x.id}')">${face(x)}<div><b>${esc(x.n)}</b><small>${sl?'🛡️ Protegido '+tLeft(sl):'⚠️ Sin escudo'}</small><strong>Cláusula ${money(clOf(m,x.id))} FM$</strong></div><span class="fx-chev">›</span></div>`}).join('');
  return (lost.length?`<div class="fx-msg">⚠️ Te quitaron a ${lost.map(e=>esc((mc(e.id)||{}).n||'un MC')+' ('+esc(e.u)+')').join(', ')} en las últimas 24 h.</div>`:'')+`<div class="fx-saldo">Saldo <b>${money(m.cash)} FM$</b><span>${L.length} MCs</span></div>${how}${rows||'<div class="fx-note">Aún no tienes MCs.</div>'}`}
 

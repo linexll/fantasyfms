@@ -18,6 +18,19 @@ html,body{margin:0;background:#02010a;color:#fff;font:15px/1.45 system-ui,-apple
 .fx .fx-err{margin:10px 0;padding:12px;border-radius:8px;background:#3a1220;border-left:4px solid #FF4B55;font-size:13px}
 .fx .fx-g{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;margin-top:10px;padding:13px;border:0;background:#fff;color:#1f1f1f;font-size:15px;font-weight:800}.fx .fx-g:disabled{opacity:.5}.fx-or{display:flex;align-items:center;gap:10px;margin:16px 0 2px;color:#7d7996;font-size:12px}.fx-or::before,.fx-or::after{content:'';flex:1;height:1px;background:#38344f}
 .boot{padding:70px 20px;text-align:center;color:#9d99b8}
+
+/* ===== Arreglos: billete compacto y mercado más claro ===== */
+.fx-bill{top:auto!important;bottom:calc(78px + env(safe-area-inset-bottom,0px))!important;left:50%!important;width:min(340px,92vw)!important;padding:10px 14px!important;display:grid!important;grid-template-columns:auto 1fr auto;align-items:center;gap:2px 12px;text-align:left;transform:translateX(-50%)!important;animation:fxpulse 1s ease-in-out infinite alternate!important;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+.fx-bill span{grid-row:1/3;font-size:30px!important}.fx-bill b{font-size:26px!important;line-height:1}.fx-bill small{font-size:12px!important}.fx-bill em{grid-row:1/3;grid-column:3;margin:0!important;padding:6px 10px;border-radius:999px;background:#06230f;color:#FFD400;font-size:14px!important;min-width:52px;text-align:center}
+.fx-bill:active{transform:translateX(-50%) scale(.97)!important}
+@keyframes fxpulse{from{box-shadow:0 0 0 4px #FFD400,0 8px 22px rgba(0,0,0,.6)}to{box-shadow:0 0 0 8px rgba(255,212,0,.45),0 8px 22px rgba(0,0,0,.6)}}
+.fx-win{top:auto!important;bottom:calc(78px + env(safe-area-inset-bottom,0px))!important;transform:translateX(-50%)!important;width:min(340px,92vw)!important;padding:12px 14px!important;font-size:15px!important;animation:fxin2 .25s ease-out}
+.fx-win small{margin-top:2px!important;font-size:22px!important}
+@keyframes fxin2{from{opacity:0;transform:translateX(-50%) translateY(14px)}}
+.fx-mk{box-shadow:0 2px 0 rgba(0,0,0,.35);border-left:5px solid var(--c)}
+.fx-mk strong{display:block;margin-top:2px;font-size:14px;color:#0c0b16}
+.fx .fx-buy[disabled]{opacity:.4;filter:grayscale(1);pointer-events:none}
+@media (prefers-reduced-motion:reduce){.fx-bill{animation:none!important}}
 </style>
 </head><body>
 <div id="app"></div>
@@ -184,7 +197,8 @@ async function tx(g,fn){const fm=FB.fm;await fm.runTransaction(FB.db,async t=>{c
 const logAdd=(G,e)=>[{ts:Date.now(),u:S.me.u,...e},...(G.log||[])].slice(0,100);
 const entry=(m,t,c,cash,b,pp)=>({...m,t,c,cash,b:b===undefined?(m.b||[]):b,pp:pp||m.pp||{},h:[...(m.h||[]),{ts:Date.now(),t,c}].slice(-80)});
 async function act(fn,ok,keep){if(F.busy)return;if(!ready()){F.msg='Aún cargando, intenta de nuevo.';return R()}F.busy=true;F.last=0;try{await tx(F.g,fn);F.msg=ok||'';if(!keep){F.dr=null;F.sw=''}F.last=1}catch(e){F.msg=err(e)}F.busy=false;R()}
-function refreshMarket(){if(F.busy||!F.G||!me()||!ready()||(F.G.mk&&F.G.mk.s===slot()))return;act(G=>G.mk&&G.mk.s===slot()?null:{mk:newMarket(G)},F.msg,1)}
+let mkWait=0;
+function refreshMarket(){if(F.busy||!F.G||!me()||!ready()||Date.now()<mkWait||(F.G.mk&&F.G.mk.s>=slot()))return;mkWait=Date.now()+20000;act(G=>G.mk&&G.mk.s>=slot()?null:{mk:newMarket(G)},F.msg,1)}
 function watch(g){if(F.unsub)F.unsub();F.G=null;try{F.unsub=FB.fm.onSnapshot(ref(g),d=>{if(g!==F.g)return;F.G=d.exists()?d.data():null;paint();if(F.s==='lg')refreshMarket()},e=>{F.msg=err(e);paint()})}catch(e){F.msg=err(e)}}
 const to=(s,o)=>{Object.assign(F,{s,msg:''},o||{});R();window.scrollTo(0,0)};
 window.fxGo=()=>{listen();F.A=null;F.s='home';F.msg='';go('fantasy')};
@@ -204,7 +218,7 @@ window.fxReceive=async()=>{if(F.busy)return;listen();if(!ready()){F.msg='Aún ca
 const drop=(m,id)=>{let t=m.t.filter(i=>i!==id),b=(m.b||[]).filter(i=>i!==id);while(t.length<STARTERS&&b.length)t=[...t,b.shift()];return {t,b,c:t.includes(m.c)?m.c:(t[0]||'')}};
 const addTo=(m,id)=>m.t.length<STARTERS?{t:[...m.t,id],b:m.b||[]}:{t:m.t,b:[...(m.b||[]),id]};
 const sellV=(m,id)=>{const p=(m.pp||{})[id];return p?Math.round(p*SELLBACK):price(mc(id))};
-window.fxBuy=id=>act(G=>{const m=G.m[uid()],x=mc(id),v=price(x);if(owners(G)[id])throw new Error('Ese MC ya tiene dueño.');if(!G.mk||G.mk.s!==slot()||!G.mk.ids.includes(id))throw new Error('El mercado cambió.');if(sq(m).length>=MAXSQ)throw new Error('Tienes 7 MCs: vende uno primero.');if(m.cash<v)throw new Error('No te alcanza el saldo.');
+window.fxBuy=id=>act(G=>{const m=G.m[uid()],x=mc(id),v=price(x);if(owners(G)[id])throw new Error('Ese MC ya tiene dueño.');if(!G.mk||!G.mk.ids.includes(id))throw new Error('Ese MC ya no está en el mercado.');if(sq(m).length>=MAXSQ)throw new Error('Tienes 7 MCs: vende uno primero.');if(m.cash<v)throw new Error('No te alcanza el saldo.');
  const a=addTo(m,id);return {[`m.${uid()}`]:entry(m,a.t,m.c||id,m.cash-v,a.b,{...(m.pp||{}),[id]:v}),log:logAdd(G,{k:'buy',id,v})}},'✓ Fichaje realizado');
 window.fxSell=id=>{const x=mc(id),m0=me(),p=(m0.pp||{})[id],v0=sellV(m0,id);
  if(!confirm(p?'Compraste a '+x.n+' por FM$ '+money(p)+'. Al venderlo se te devuelve el 60 %: FM$ '+money(v0)+'. ¿Vender?':'¿Vender a '+x.n+' por FM$ '+money(v0)+'?'))return;
@@ -278,10 +292,12 @@ window.fxDrop=()=>act(G=>{const now=Date.now(),s=Math.floor(now/DROPEVERY),m=G.m
  return {drop:{s,w:uid(),wn:S.me.u,ts:now},[`m.${uid()}.cash`]:m.cash+DROPAMT,log:logAdd(G,{k:'drop',v:DROPAMT})}},'🎉 ¡Te ganaste '+money(DROPAMT)+' FM$!',1);
 const dropHTML=()=>{if(!F.G)return'';const now=Date.now(),s=Math.floor(now/DROPEVERY),st=s*DROPEVERY,d=F.G.drop,cl=d&&d.s===s&&d.w;
  if(cl&&now-d.ts<WINSHOW)return `<div class="fx-win">${d.w===uid()?'🎉 ¡Te lo ganaste!':'🎉 <b>'+esc(d.wn)+'</b> se ganó el billete'}<small>${money(DROPAMT)} FM$</small></div>`;
- if(!cl&&now-st<DROPWIN)return `<button class="fx-bill" onclick="fxDrop()"><span>💵</span><b>${money(DROPAMT)}</b><small>FM$ · ¡TÓCALO YA!</small><em>${Math.ceil((st+DROPWIN-now)/1e3)} s</em></button>`;
+ if(!cl&&now-st<DROPWIN)return `<button class="fx-bill" onclick="fxDrop()"><span>💵</span><b>${money(DROPAMT)}</b><small>FM$ · ¡TÓCALO YA!</small><em id="fxbs">${Math.ceil((st+DROPWIN-now)/1e3)} s</em></button>`;
  const l=Math.max(0,Math.ceil((st+DROPEVERY-now)/1e3)),mm=Math.floor(l/60),ss=String(l%60).padStart(2,'0');
  return `<div class="fx-dc">💵 En <b>${mm}:${ss}</b> min saltarán ${money(DROPAMT)} FM$</div>`};
-setInterval(()=>{const e=document.getElementById('fxdrop');if(!e||S.v!=='fantasy')return;const h=dropHTML();if(e.innerHTML!==h)e.innerHTML=h},1000);
+setInterval(()=>{const e=document.getElementById('fxdrop');if(!e||S.v!=='fantasy')return;const now=Date.now(),b=e.querySelector('.fx-bill'),t=document.getElementById('fxbs');
+ if(b&&t&&F.G&&!(F.G.drop&&F.G.drop.s===Math.floor(now/DROPEVERY)&&F.G.drop.w)&&now-Math.floor(now/DROPEVERY)*DROPEVERY<DROPWIN){t.textContent=Math.ceil((Math.floor(now/DROPEVERY)*DROPEVERY+DROPWIN-now)/1e3)+' s';return}
+ const h=dropHTML();if(e.innerHTML!==h)e.innerHTML=h},1000);
 /* ---- Admin: ver saldos y regalar FM$ ---- */
 window.fxUOpen=()=>{if(!isAdmin())return;F.open=F.open==='u'?'':'u';R();if(F.open==='u'&&!F.us)fxUsers()};
 window.fxUsers=async()=>{if(!isAdmin())return;F.ul=1;R();try{const fm=FB.fm,sn=await fm.getDocs(fm.collection(FB.db,'fantasy')),us=[];sn.forEach(d=>{const G=d.data();Object.entries(G.m||{}).forEach(([u,m])=>us.push({g:d.id,gn:G.name||d.id,u,n:m.u||'?',cash:m.cash||0}))});us.sort((a,b)=>b.cash-a.cash);F.us=us;F.msg=''}catch(e){F.msg=err(e)}F.ul=0;R()};
@@ -348,10 +364,11 @@ function rankV(){const js=jornadas(),G=F.G,rows=Object.entries(G.m).map(([u,m])=
  return `<div class="fx-filter"><select onchange="S.fx.sel=this.value;R()"><option value="t">Total</option>${js.map(x=>`<option value="${x.k}" ${F.sel===x.k?'selected':''}>${LG[x.l][0]} · J${x.j}</option>`).join('')}</select><span>${rows.length}/${MAX} jugadores</span></div>
  <div class="fx-rank">${rows.map((x,i)=>`<details class="${x.u===uid()?'me':''}"><summary><i>${i+1}</i>${av(x.m.u,x.u===G.own)}<span><b>${esc(x.m.u)}</b><small>FM$ ${money(x.v)}</small></span><strong>${x.p}<small>PTS</small></strong></summary>${stage(x.m,x.u===uid()?'':'offer')}</details>`).join('')}</div>${rows.length<MAX?'<button class="fx-line" onclick="fxTo(\'invite\')">Invitar a amigos</button>':''}`}
 function marketV(){return mkChips()+(F.mt==='o'?offersV():marketM())}
-function marketM(){const G=F.G,o=owners(G),m=me(),left=(slot()+1)*H12-Date.now(),ids=(G.mk&&G.mk.s===slot()&&G.mk.ids)||null;
- return `<div class="fx-timer"><span>Mercado nuevo en</span><b id="fxclock">${clock(left)}</b></div><div class="fx-saldo">Saldo <b>${money(m.cash)} FM$</b><span>${sq(m).length}/7 MCs</span></div>${ids?ids.map(mc).filter(Boolean).sort((a,b)=>price(b)-price(a)).map(x=>{const w=o[x.id],diff=price(x)-x.price;return `<div class="fx-row ${w?'taken':''}" style="--c:${LG[x.l][4]}">${face(x)}<div><b>${esc(x.n)}</b><small>${LG[x.l][1]} FMS ${LG[x.l][0]} · ${mcTotal(x)} pts</small><strong>${money(price(x))} <em class="${diff>=0?'up':'dn'}">${diff>=0?'▲':'▼'}</em></strong></div>${w?`<span class="fx-own">${w.u===uid()?'Tuyo':'De '+esc(w.n)}</span>`:`<button class="fx-buy" onclick="fxBuy('${x.id}')">Fichar</button>`}</div>`}).join(''):'<div class="fx-note">Renovando el mercado…</div>'}`}
+function marketM(){const G=F.G,o=owners(G),m=me(),s0=(G.mk&&G.mk.s!=null)?G.mk.s:slot(),left=(s0+1)*H12-Date.now(),ids=G.mk&&G.mk.ids?G.mk.ids.filter(id=>!o[id]):null;
+ const rows=ids?ids.map(mc).filter(Boolean).sort((a,b)=>price(b)-price(a)).map(x=>{const p=price(x),diff=p-x.price,ok=m.cash>=p&&sq(m).length<MAXSQ;return `<div class="fx-row fx-mk" style="--c:${LG[x.l][4]}">${face(x)}<div><b>${esc(x.n)}</b><small>${LG[x.l][1]} FMS ${LG[x.l][0]} · ${mcTotal(x)} pts</small><strong>${money(p)} FM$ <em class="${diff>=0?'up':'dn'}">${diff>=0?'▲':'▼'}</em></strong></div><button class="fx-buy" ${ok?'':'disabled'} onclick="fxBuy('${x.id}')">Fichar</button></div>`}).join(''):'';
+ return `<div class="fx-timer"><span>Mercado nuevo en</span><b id="fxclock" data-s="${s0}">${clock(Math.max(0,left))}</b></div><div class="fx-saldo">Saldo <b>${money(m.cash)} FM$</b><span>${sq(m).length}/7 MCs</span></div>${ids?(rows||'<div class="fx-note">Ya no quedan MCs libres en este mercado. Se renueva con el próximo.</div>'):'<div class="fx-note">Cargando el mercado…</div>'}`}
 const clock=ms=>[ms/36e5,ms%36e5/6e4,ms%6e4/1e3].map(n=>String(Math.max(0,Math.floor(n))).padStart(2,'0')).join(':');
-setInterval(()=>{const e=document.getElementById('fxclock');if(!e)return;e.textContent=clock((slot()+1)*H12-Date.now());if(F.G&&F.G.mk&&F.G.mk.s!==slot())refreshMarket()},1000);
+setInterval(()=>{const e=document.getElementById('fxclock');if(!e)return;const s0=+e.dataset.s||slot();e.textContent=clock((s0+1)*H12-Date.now());if(F.G&&F.G.mk&&F.G.mk.s<slot())refreshMarket()},1000);
 const medal=['🥇','🥈','🥉'];
 function actV(){const G=F.G,L=G.log||[],f=F.af||'all',js=jornadas(),nm=e=>{const x=e.id&&mc(e.id);return x?esc(x.n):'un MC'},who=e=>e.k==='trade'?e.to:e.u;
  const buys=L.filter(e=>(e.k==='buy'||e.k==='trade')&&e.v),star=[...buys].sort((a,b)=>b.v-a.v)[0],cnt={};L.forEach(e=>{if(e.u)cnt[e.u]=(cnt[e.u]||0)+1});

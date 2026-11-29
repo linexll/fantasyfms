@@ -515,7 +515,7 @@ window.fxShare=()=>{const text='Únete a mi liga de Fantasy FMS con el código '
 const mcPts=(c,j,id)=>{const r=(c.res[j]||{})[id];return r?KS.reduce((a,k)=>a+(r[k]||0)*c.rules.p[k],0)+(r.mvp?c.rules.p.mvp:0):0};
 const jornadas=()=>Object.keys(LG).flatMap(l=>Object.keys(cfg(l).at||{}).map(j=>({l,j:+j,ts:cfg(l).at[j],k:l+j}))).sort((a,b)=>b.ts-a.ts);
 const mgFirst=x=>{const L=jornadas().filter(y=>y.j===x.j).sort((a,b)=>a.ts-b.ts||(a.l<b.l?-1:1))[0];return !!L&&L.k===x.k};
-const jPts=(m,x)=>{const s=[...(m.h||[])].reverse().find(h=>h.ts<=x.ts);return s?s.t.reduce((a,id)=>a+(id.startsWith(x.l)?mcPts(cfg(x.l),x.j,id)*(s.c===id?2:1):0),0)+(mgFirst(x)?(s.g||[]).reduce((a,id)=>{const g=mg(id);return a+(g?(+g.pts||0):0)},0):0):0};
+const jPts=(m,x)=>{const s=[...(m.h||[])].reverse().find(h=>h.ts<=x.ts);return s&&s.t.length>=STARTERS?s.t.reduce((a,id)=>a+(id.startsWith(x.l)?mcPts(cfg(x.l),x.j,id)*(s.c===id?2:1):0),0)+(mgFirst(x)?(s.g||[]).reduce((a,id)=>{const g=mg(id);return a+(g?(+g.pts||0):0)},0):0):0};
 const mcTotal=m=>Object.keys(cfg(m.l).at||{}).reduce((a,j)=>a+mcPts(cfg(m.l),j,m.id),0);
 function photo(m){if(m.img)return `<img src="${m.img}" alt="">`;let a;try{a=ALB.filter(x=>norm(x.n)===norm(m.n)&&x.img).sort((a,b)=>String(b.y).localeCompare(String(a.y)))[0]}catch(e){}return a?`<img src="${a.img}" alt="">`:`<span>${esc(m.n.slice(0,2).toUpperCase())}</span>`}
 const face=m=>`<div class="fx-ph" style="--c:${LG[m.l][4]}">${photo(m)}</div>`;
@@ -609,7 +609,7 @@ const mgCorner=(m,mode)=>{const L=(m.mg||[]).map(mg).filter(Boolean);
  return `<div class="fx-mgk">${L.length?L.map(chip).join(''):empty}</div>`};
 function stage(m,mode,d){const T=d?d.t:m.t,B=d?d.b:(m.b||[]),cap=d?d.c:m.c,t=T.map(mc).filter(Boolean),bn=B.map(mc).filter(Boolean),
  on=x=>mode?`fxAc('${x.id}')`:'',
- cards=[0,1,2,3,4].map(i=>{const x=t[i];return x?pc(x,cap===x.id,mode==='edit'?`<div class="fx-tp">${mcTotal(x)} pts</div>`:'',on(x)):(mode==='offer'?`<div class="fx-pc empty"><span>–</span>Vacío</div>`:`<button class="fx-pc empty" onclick="fxTab('market')"><span>＋</span>Fichar</button>`)}),
+ cards=[0,1,2,3,4].map(i=>{const x=t[i];return x?pc(x,cap===x.id,mode!==undefined?`<div class="fx-tp">${mcTotal(x)} pts</div>`:'',on(x)):(mode==='offer'?`<div class="fx-pc empty"><span>–</span>Vacío</div>`:`<button class="fx-pc empty" onclick="fxTab('market')"><span>＋</span>Fichar</button>`)}),
  bench=mode==='edit'?`<div class="fx-bench"><small>BANCO · NO SUMAN PUNTOS</small><div>${[0,1].map(i=>bn[i]?pc(bn[i],false,'',on(bn[i])):`<button class="fx-pc empty" onclick="fxTab('market')"><span>＋</span>Fichar</button>`).join('')}</div></div>`:(bn.length?`<div class="fx-bench"><small>BANCO</small><div>${bn.map(x=>pc(x,false,'',on(x))).join('')}</div></div>`:'');
  return `<div class="fx-stage">${mode===undefined?'':mgCorner(m,mode)}<div>${cards.slice(0,2).join('')}</div><div>${cards[2]}</div><div>${cards.slice(3).join('')}</div></div>${bench}`}
 /* menú al tocar una carta */

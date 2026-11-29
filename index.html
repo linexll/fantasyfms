@@ -76,7 +76,59 @@ html,body{margin:0;background:#02010a;color:#fff;font:15px/1.45 system-ui,-apple
 .fx-ct .fx-opts{display:flex;flex-direction:column;gap:8px;max-height:34vh;overflow-y:auto;padding:2px 2px 6px;border:0;margin-bottom:12px;-webkit-overflow-scrolling:touch}
 .fx-ct .fx-opts button{display:block;width:100%;min-height:44px;padding:11px 14px;border-radius:14px;line-height:1.3;white-space:normal;text-align:left;font-size:13.5px;font-weight:600}
 .fx-ct .fx-opts button:active{background:#25223d}
+
+/* ===== DISEÑO: cartel de batalla (tipografía Anton + Outfit, botones tipo sticker, dock flotante) ===== */
+html.fx-lg body{background:radial-gradient(130% 55% at 50% 0,#2a1033 0,#0b0a16 48%,#04030a 100%) fixed}
+.fx,.fx button,.fx input,.fx textarea,.fx select{font-family:'Outfit',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif}
+.fx button{-webkit-tap-highlight-color:transparent;transition:transform .08s,box-shadow .08s,background .15s,opacity .15s}
+.fx button:focus-visible,.fx input:focus-visible{outline:3px solid #FFD400;outline-offset:2px}
+.fx-hd{background:radial-gradient(80% 150% at 50% -45%,rgba(255,59,74,.34),transparent 62%),radial-gradient(55% 120% at 88% -35%,rgba(255,212,0,.22),transparent 62%),#0d0b19}
+.fx-hero h1{font-family:'Anton',Impact,sans-serif;font-weight:400;font-size:48px;letter-spacing:2px;line-height:1}
+/* dock flotante */
+html.fx-lg .fx{padding-bottom:112px}
+.fx-bar{left:10px!important;right:10px!important;bottom:calc(10px + env(safe-area-inset-bottom,0px))!important;max-width:620px;padding:6px 4px!important;border-radius:22px;background:rgba(16,14,28,.84)!important;-webkit-backdrop-filter:blur(14px) saturate(1.4);backdrop-filter:blur(14px) saturate(1.4);border:1px solid rgba(255,255,255,.09)!important;box-shadow:0 12px 32px rgba(0,0,0,.6),inset 0 1px 0 rgba(255,255,255,.06)}
+.fx .fx-bar button{position:relative;padding:7px 0 4px!important;border-radius:16px}
+.fx .fx-bar button.on{color:#FFD400!important;background:linear-gradient(180deg,rgba(255,212,0,.17),rgba(255,212,0,0))!important}
+.fx .fx-bar button.on::after{display:block!important;content:'';position:absolute;top:-1px;left:28%;right:28%;height:3px;border-radius:0 0 4px 4px;background:#FFD400;box-shadow:0 0 12px #FFD400}
+.fx-bill,.fx-win{bottom:calc(96px + env(safe-area-inset-bottom,0px))!important}
+/* botones tipo sticker */
+.fx .fx-buy{background:linear-gradient(180deg,#FFE35A,#FFD400)!important;color:#15110a!important;border:2px solid #15110a!important;border-radius:11px;font-weight:800;box-shadow:0 4px 0 #15110a!important}
+.fx .fx-buy:active{transform:translateY(3px);box-shadow:0 1px 0 #15110a!important}
+.fx .fx-go{background:linear-gradient(180deg,#FF5662,#E5263A);color:#fff;border-radius:14px;font-weight:800;box-shadow:0 5px 0 #8d1020,0 14px 26px rgba(255,59,74,.28)}
+.fx .fx-go:active{transform:translateY(4px);box-shadow:0 1px 0 #8d1020}
+.fx .fx-b,.fx .fx-line{border:2px solid rgba(255,255,255,.16);border-radius:13px;color:#fff;font-weight:700}
+.fx .fx-b:active,.fx .fx-line:active{background:rgba(255,255,255,.08);transform:translateY(2px)}
+.fx .fx-act{display:flex;flex-direction:column;align-items:flex-start;gap:2px;width:100%;margin-top:8px;padding:13px 15px;border-radius:14px;border:1.5px solid rgba(255,255,255,.12);background:linear-gradient(180deg,#221f38,#16142a);color:#fff;font-weight:800;text-align:left;box-shadow:0 3px 0 rgba(0,0,0,.45)}
+.fx .fx-act small{font-weight:500}.fx .fx-act:active{transform:translateY(2px);box-shadow:0 1px 0 rgba(0,0,0,.45)}
+.fx .fx-act.sell{border-color:#7a2530;background:linear-gradient(180deg,#3b1521,#27101a)}
+.fx .fx-act.clau{border-color:#FFD400;background:linear-gradient(180deg,#3a3008,#1c1707);box-shadow:0 3px 0 rgba(0,0,0,.45),0 0 22px rgba(255,212,0,.18)}
+.fx .fx-chips{display:flex;gap:8px;margin:12px 0}
+.fx .fx-chips button{flex:1;padding:10px 12px;border-radius:999px;border:1.5px solid rgba(255,255,255,.14);background:rgba(255,255,255,.04);color:#cfcbe6;font-weight:700}
+.fx .fx-chips button.on{background:#FFD400;color:#15110a;border-color:#15110a;box-shadow:0 3px 0 #15110a}
+.fx .fx-chips2 button{border:2px solid rgba(255,255,255,.14);background:linear-gradient(180deg,#232038,#17152a);box-shadow:0 3px 0 rgba(0,0,0,.45)}
+.fx .fx-chips2 button:active{transform:translateY(2px);box-shadow:0 1px 0 rgba(0,0,0,.45)}
+.fx .fx-chips2 b{font-family:'Anton',Impact,sans-serif;font-weight:400;font-size:18px;letter-spacing:.5px;color:#FFD400}
+/* tarjetas */
+.fx-row{background:linear-gradient(180deg,#f8f2e5,#eee4cf);border-radius:14px;box-shadow:0 3px 0 rgba(0,0,0,.5),0 12px 24px rgba(0,0,0,.25)}
+.fx .fx-row strong{font-family:'Anton',Impact,sans-serif;font-weight:400;font-size:18px;letter-spacing:.4px}
+.fx-bal>div{background:linear-gradient(135deg,#1e1b33,#121022)!important;border:1px solid rgba(255,255,255,.08)!important;border-left:4px solid #FF3B4A!important;border-radius:12px;box-shadow:0 8px 22px rgba(0,0,0,.35)}
+.fx-bal>div:nth-child(2){border-left-color:#FFD400!important}
+.fx .fx-bal b{font-family:'Anton',Impact,sans-serif;font-weight:400;font-size:28px;letter-spacing:.5px}
+.fx .fx-bal i{font-family:'Outfit',sans-serif;font-style:normal;font-size:12px;color:#FFD400}
+.fx-saldo{border-radius:14px;background:linear-gradient(135deg,#1e1b33,#121022);border:1px solid rgba(255,255,255,.08)}
+.fx .fx-saldo b{font-family:'Anton',Impact,sans-serif;font-weight:400;font-size:21px;color:#FFD400;letter-spacing:.5px}
+.fx .fx-timer b{font-family:'Anton',Impact,sans-serif;font-weight:400;font-size:28px;letter-spacing:1px;color:#FF5662}
+.fx .fx-clb b{font-family:'Anton',Impact,sans-serif;font-weight:400;font-size:40px;letter-spacing:1px;text-shadow:0 0 22px rgba(255,212,0,.35)}
+.fx-mk1{background:linear-gradient(135deg,#2c2409,#14110a);box-shadow:0 0 0 1px rgba(255,212,0,.25),0 8px 18px rgba(0,0,0,.4)}
+.fx-bu.mc{border:1px solid rgba(255,255,255,.07)}
+/* hojas */
+.fx-sh{-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);background:rgba(3,2,10,.64)}
+.fx-sheet{border-radius:24px 24px 0 0;background:linear-gradient(180deg,#1c1a32,#100e1f);border-top:2px solid #FFD400;box-shadow:0 -22px 54px rgba(0,0,0,.65);animation:fxup .22s ease-out}
+.fx-sheet::before{content:'';display:block;width:44px;height:4px;border-radius:4px;background:#3d3860;margin:0 auto 12px}
+@keyframes fxup{from{transform:translateY(46px);opacity:0}}
+@media (prefers-reduced-motion:reduce){.fx-sheet,.fx-bill{animation:none!important}.fx button{transition:none}}
 </style>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Anton&family=Outfit:wght@500;700;800&display=swap" rel="stylesheet">
 </head><body>
 <div id="app"></div>
 
@@ -319,6 +371,28 @@ const CHM=[
 'Lo sé, {v}. Ya estoy preparando la revancha. 🔥','Un beat pesado y sin relleno, {v}. Eso me inspira. 🎧','{yes}, {v}. Aquí me quedo mientras me valores así. 🤝',
 'Eso se agradece, {v}. No me lo digas dos veces o me lo creo. 😄','En {liga} se rima en serio, {v}. Y {n} está listo para demostrarlo. 🌟','¿Premio? Ahora sí me motivaste, {v}. {ok}, vamos. 🎁',
 'El público es el público, {v}. Yo solo respondo en la tarima. 🎤','Buen plan. Descanso, cuido la voz y mañana vuelvo con todo. 😴'];
+
+/* ===== PERSONALIDADES: cada freestyler responde distinto ===== */
+const normN=n=>String(n).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z]/g,'');
+const PS={
+se:['Gracias por confiar. Voy a responder con trabajo.','Las rimas están preparadas. Lo demás es ejecutar.','Entendido. Ser capitán es una responsabilidad y la tomo en serio.','Lo agradezco. Proteger tu inversión es una decisión inteligente.','Una cláusula alta es una muestra de confianza. La valoro.','El precio refleja el trabajo. Soy el n.º {top} en valor de {liga}, pero no me conformo.','Estoy en buen estado y con la mente puesta en la jornada.','La batalla siempre me encuentra con la preparación hecha. No se discute.','Estudiar al rival, controlar el ritmo y cerrar fuerte. No hay más secreto.','Que otros me quieran es normal. Mi atención está en esta plantilla.','El primer puesto exige constancia. Vamos paso a paso.','Gracias por apostar por mí. Los puntos se ganan en cada ronda.','Tienes razón. Revisé mis errores y ya los corregí.','Un beat sobrio, con peso y sin adornos. Así se entrena mejor.','Mientras haya respeto y objetivos claros, me quedo.','Lo tomo con humildad. Aún tengo mucho por demostrar.','En {liga} hay mucho nivel. Respeto a todos y compito con todos.','El premio es un buen incentivo, pero la motivación ya estaba.','El público opina. Yo respondo con lo que hago en la tarima.','De acuerdo. Descansar también es parte del entrenamiento.'],
+ch:['¿Confías en mí? Tranquilo, hoy no me tropiezo con el micro 😂','Rimas listas. Algunas hasta tienen sentido jajaja 🎤','¿Capitán? Con razón me pesa la cabeza, es la corona 👑','¡Cláusula blindada! Ya soy más difícil de robar que el wifi del vecino 🛡️','Cláusula alta, ego alto, y mi mamá diciendo que soy caro 😎💰','Mi precio sube y mi cuenta del súper sigue igual 😅 Soy el n.º {top} de {liga}.','Me siento genial, como la primera vez que me dieron un micro y no lo rompí 😄','¿Listo? Nací listo. Lo que no estaba listo era el almuerzo 🍔⚔️','Plan: rimar bien, respirar y no tropezar. Plan B: improvisar 🧠😂','¿Me quieren fichar? Qué honor. Pero yo ya tengo dueño y wifi gratis 😏','¡Primer puesto! Voy a pedir hasta el trofeo en tamaño familiar 🏆','Gracias por apostar por mí. Si pierdo, te invito un café… de agua 🙌','Fue un mal día, sí. Hasta el micro me miraba raro 😬 La revancha va con todo.','Un beat pesado, de esos que se sienten en la pierna del vecino 🎧','¿Quedarme? Con este contrato y estas bromas, ¿adónde iría? 🤝😂','¿El mejor MC de tu equipo? Eso dices porque no conoces a mi mamá 😄','En {liga} hay mucho nivel, pero en chistes nadie me gana 🌟','¿Premio? Dime que es comida y ya me tienes ganando 🎁😂','¿Favorito del público? O les caigo bien o les doy pena 😅','Descanso, hidrato la voz y sueño con rimas mal escritas 😴'],
+cr:['Gracias por confiar. Todo lo puedo en Cristo que me fortalece 🙏','Las rimas las tengo listas y Dios me da la inspiración ✝️','¡Capitán! Si Dios quiere, no te voy a fallar 🙌','Bendiciones por cuidarme. Dios te lo multiplique 🛡️','Una cláusula alta es honra, y toda la gloria es de Dios 💰🙏','El precio sube por la gracia de Dios. Soy el n.º {top} de {liga} y sigo agradecido 📈','Me siento bendecido y en paz. Listo para lo que Dios permita 😇','Siempre listo. Con Dios por delante no le temo a nadie ⚔️🙏','Mi estrategia: orar, rimar con el corazón y confiar en Dios 🧠✝️','Que me busquen. Yo estoy donde Dios me puso: contigo 🤝','Si Dios quiere, el primer puesto será nuestro 🏆🙏','Gracias a ti y a Dios por los puntos. Seguimos sumando 🙌','Fue un mal día, pero Dios no se equivoca. Ya viene la revancha 🔥','Un beat con alma y un coro de gospel de fondo, eso me inspira 🎧','Me quedo contigo mientras Dios nos siga abriendo caminos 🤝','Gracias, hermano. La gloria es de Dios, yo solo soy el micrófono 🎤','En {liga} hay mucho talento. Respeto a todos y confío en Dios 🌟','Un premio es lindo, pero ya ganamos con salud y con rimas 🎁🙏','El público es un regalo de Dios. Rimo para agradecerle 🎤✝️','Descanso en paz y mañana a darlo todo, que Dios nos acompañe 😴🙏'],
+eg:['Normal que confíes en mí. Soy la mejor y lo sabes 💅','Rimas listas. Las demás ni se preparan, yo sí y aun así gano 🎤','¿Capitana? Debí serlo desde el principio. Obvio no te voy a fallar ⭐','Blindada, como debe ser. No cualquiera se lleva a una como yo 🛡️','Una cláusula alta es lo mínimo. Valgo cada centavo 💰','Mi precio sube porque soy la n.º {top} de {liga}. Y todavía no me luzco del todo 📈','Me siento perfecta. Como siempre, a decir verdad 😌','¿Lista para la batalla? Pobre de quien se me ponga enfrente ⚔️','Mi estrategia es ser yo. Con eso basta y sobra 🧠','Que me quieran fichar es lógico. Que me consigan, no tanto 😏','El primer puesto es mío por derecho. Ponte cómodo y mira 🏆','Gracias a mí tienes esos puntos. De nada 🙌','Un mal día no define a la mejor. La revancha va a ser histórica 🔥','Un beat a mi altura, o sea, el más pesado que tengas 🎧','Me quedo, claro. ¿Quién dejaría a la mejor MC del equipo? 🤝','Por fin lo reconoces. Pensé que tardarías más 😎','En {liga} hay nivel, pero la reina soy yo y no hay discusión 🌟','¿Premio? Yo ya soy el premio, pero acepto igual 🎁','Claro que soy la favorita del público. Es cuestión de talento 💅','Descanso, que hasta la mejor necesita lucir bien mañana 😴'],
+fl:['¡Con confianza y con flow, vamos a romper el show! 🎤🔥','Rimas con flow, listas ya. Esto va a sonar bien duro 🎶','¿Capitán? Con flow de campeón no hay quien me pare ⭐','Cláusula blindada, flow asegurado. Nadie me roba lo rimado 🛡️','Cláusula alta, flow en la nuca: valgo oro y aún me luzco 💰🎶','Mi precio sube con el ritmo. Soy el n.º {top} de {liga} y el flow no se agota 📈','Me siento a mil, con ritmo y con swing. ¡Que empiece el show! 😎','¿Lista la batalla? Yo vengo con flow y con toda la banda ⚔️🎶','Mi estrategia: flow, ritmo y cambio de tempo en el momento clave 🧠🎧','Que me quieran fichar… mi flow decide, y decide quedarse aquí 😏🎤','Primer puesto con flow, ya lo estoy escuchando sonar 🏆','Gracias por apostar: los puntos suenan como un buen beat 🙌','Mal día, sí, pero el flow no se pierde. Viene la vuelta con ritmo 🔥','Boom bap con groove, bajo gordo y caja seca: ahí me enciendo 🎧','Me quedo, que el flow aquí suena mejor. Trato hecho 🤝','Eso se agradece. El flow es la receta y el cariño es el secreto 😄','En {liga} hay estilo, pero mi flow tiene sello propio 🌟','¿Premio? Ahora sí, flow con ganas. ¡Vamos con todo! 🎁🎤','El público canta y yo respondo: flow en tarima toda la noche 🎤','A descansar el flow, que mañana suena más fuerte 😴🎶'],
+ag:['Confía. No vine a jugar, vine a destrozar 🐺','Rimas listas y afiladas. Que se cuide el que se ponga enfrente 🎤','¿Capitán? Bien. Voy a liderar con colmillos 🐺⭐','Blindado. Que ni lo intenten, no voy a soltar nada 🛡️','Una cláusula alta es lo mínimo. Soy peligroso y cuesto caro 💰','Mi precio sube. Soy el n.º {top} de {liga} y voy por la cima 📈','Me siento fuerte y con hambre. Esta jornada la devoro 😤','Siempre listo. Al que venga lo dejo sin aire ⚔️','Mi estrategia: presión desde el primer verso y no soltar hasta el último 🧠','Que vengan. Si me quieren, que paguen… y que no lloren después 😏','El primer puesto es de quien lo muerde. Vamos por él 🏆','Gracias. Los puntos se ganan a mordidas y esto apenas empieza 🙌','Fue un mal día. No se repite. Vengo con rabia y con hambre 🔥','Un beat oscuro y pesado, de esos que hacen temblar el piso 🎧','Me quedo mientras me trates como a un líder de manada 🤝🐺','Lo sé. Y todavía no has visto lo mejor de mí 😎','En {liga} hay nivel, pero aquí el que manda soy yo 🌟','¿Premio? Perfecto. Con hambre se pelea mejor 🎁','El público me grita y yo respondo con furia en tarima 🎤','Descanso hoy para atacar con todo mañana. Sin piedad 😴']};
+const PERS={chuty:{s:'se',q:35,c:['Jaja, perdona, se me escapó.','Ya, ya, me río un poco.','Eso último me dio risa, no sé por qué.']},
+rapder:{s:'se',q:25,c:['Así de simple.','Sin vueltas.']},
+daliacastella:{s:'se',q:60,c:['Esto es serio.','Lo digo en serio.','Prefiero hablar con hechos.']},
+kodigo:{s:'se',q:45,c:['Rima disonante, así me suena.','Si no rima mejor: suena raro y pega. Jeje.','Disonante, pero con intención.']},
+skone:{s:'ch',q:60,c:['Jajaja, esa estuvo buena.','Anótalo en mi currículum de chistoso.','Ni yo me creo lo que dije jaja.']},
+jonybeltran:{s:'ch',q:40,o:['Mi gente, ','Escucha, campeón: ','Con todo el cariño, '],c:['Jajaja, así soy yo.','Carisma de sobra, ¿o no? 😎']},
+notaroja:{s:'cr',q:30,c:['¡Amén!','Dios te bendiga.']},
+azuky:{s:'eg',q:30,c:['Anótalo.','Ya lo sabías.']},
+xhavez:{s:'fl',q:30,c:['¡Flow!','Ritmo siempre.']},
+loboestepario:{s:'ag',q:30,c:['Grrr.','Sin piedad.']}};
+const chTxt=(x,i)=>{const p=PERS[normN(x.n)];if(!p)return CHM[i];const h=Math.abs(hash(x.id+':'+i)),b=PS[p.s][i],o=p.o&&h%3===0?p.o[h%p.o.length]:'',c=p.c&&(h>>3)%100<p.q?' '+p.c[h%p.c.length]:'';return (o?o+b.charAt(0).toLowerCase()+b.slice(1):b)+c};
+
 const rkMc=x=>all().filter(y=>y.l===x.l&&y.on!==false).sort((a,b)=>price(b)-price(a)).findIndex(y=>y.id===x.id)+1;
 const chFill=(t,x)=>{const d={...LX[x.l],n:x.n,liga:LG[x.l][0],top:rkMc(x)},r=t.replace(/\{(\w+)\}/g,(_,k)=>d[k]!==undefined?d[k]:'');return r.charAt(0).toUpperCase()+r.slice(1)};
 const chKey=()=>'fxch:'+F.g+':'+uid();
@@ -329,7 +403,7 @@ window.fxChat=()=>{S.fx.cv='chat';R();chScr()};
 window.fxSay=(id,i)=>{if(S.fx.ty)return;const L=chAll()[id]||[];L.push(['u',i]);chPut(id,L);S.fx.ty=id;R();chScr();
  setTimeout(()=>{const L2=chAll()[id]||[];L2.push(['m',CHU[i].r[(hash(id)+L2.length)%2]]);chPut(id,L2);S.fx.ty='';if(S.fx.ct===id){R();chScr()}},900)};
 function chatHTML(x){const L=chAll()[x.id]||[],ty=S.fx.ty===x.id;
- const b=L.map(([w,i])=>w==='u'?`<div class="fx-bu me">${esc(chFill(CHU[i].t,x))}</div>`:`<div class="fx-bu mc"><small>${esc(x.n)}</small>${esc(chFill(CHM[i],x))}</div>`).join('')||`<div class="fx-note">Escríbele algo a ${esc(x.n)} 👇</div>`;
+ const b=L.map(([w,i])=>w==='u'?`<div class="fx-bu me">${esc(chFill(CHU[i].t,x))}</div>`:`<div class="fx-bu mc"><small>${esc(x.n)}</small>${esc(chFill(chTxt(x,i),x))}</div>`).join('')||`<div class="fx-note">Escríbele algo a ${esc(x.n)} 👇</div>`;
  return `<div class="fx-chat" id="fxchat">${b}${ty?`<div class="fx-bu mc"><small>${esc(x.n)}</small>escribiendo…</div>`:''}</div><div class="fx-ctt">Elige qué decirle<small>Toca un mensaje para enviarlo</small></div><div class="fx-opts">${CHU.map((u,i)=>`<button ${ty?'disabled':''} onclick="fxSay('${x.id}',${i})">${u.e} ${esc(chFill(u.t,x))}</button>`).join('')}</div>`}
 
 /* ===== PESTAÑA CONTRATOS ===== */

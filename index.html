@@ -515,7 +515,10 @@ window.fxShare=()=>{const text='Únete a mi liga de Fantasy FMS con el código '
 const mcPts=(c,j,id)=>{const r=(c.res[j]||{})[id];return r?KS.reduce((a,k)=>a+(r[k]||0)*c.rules.p[k],0)+(r.mvp?c.rules.p.mvp:0):0};
 const jornadas=()=>Object.keys(LG).flatMap(l=>Object.keys(cfg(l).at||{}).map(j=>({l,j:+j,ts:cfg(l).at[j],k:l+j}))).sort((a,b)=>b.ts-a.ts);
 const mgFirst=x=>{const L=jornadas().filter(y=>y.j===x.j).sort((a,b)=>a.ts-b.ts||(a.l<b.l?-1:1))[0];return !!L&&L.k===x.k};
-const jPts=(m,x)=>{const s=[...(m.h||[])].reverse().find(h=>h.ts<=x.ts);return s&&s.t.length>=STARTERS?s.t.reduce((a,id)=>a+(id.startsWith(x.l)?mcPts(cfg(x.l),x.j,id)*(s.c===id?2:1):0),0)+(mgFirst(x)?(s.g||[]).reduce((a,id)=>{const g=mg(id);return a+(g?(+g.pts||0):0)},0):0):0};
+/* Excepción única para brunObr1: sus 22+13+13+13+2 pts, repartidos en la jornada de cada MC (solo jornadas publicadas hasta esa fecha) */
+const PERDON={u:'brunobr1',v:[22,13,13,13,2],hasta:Date.parse('2026-11-30T00:17:00Z')};
+function perdonIds(m){const J=jornadas().filter(x=>x.ts<=PERDON.hasta),tot=id=>J.reduce((a,x)=>a+(id.startsWith(x.l)?mcPts(cfg(x.l),x.j,id):0),0),ids=[...new Set([m.t||[],m.b||[],...[...(m.h||[])].reverse().map(h=>h.t)].flat())],out=[];for(const v of PERDON.v){const id=ids.find(i=>!out.includes(i)&&tot(i)===v);if(!id)return null;out.push(id)}return out}
+const jPts=(m,x)=>{if(String(m.u).toLowerCase()===PERDON.u&&x.ts<=PERDON.hasta){const P=perdonIds(m);if(P)return P.reduce((a,id)=>a+(id.startsWith(x.l)?mcPts(cfg(x.l),x.j,id):0),0)}const s=[...(m.h||[])].reverse().find(h=>h.ts<=x.ts);return s&&s.t.length>=STARTERS?s.t.reduce((a,id)=>a+(id.startsWith(x.l)?mcPts(cfg(x.l),x.j,id)*(s.c===id?2:1):0),0)+(mgFirst(x)?(s.g||[]).reduce((a,id)=>{const g=mg(id);return a+(g?(+g.pts||0):0)},0):0):0};
 const mcTotal=m=>Object.keys(cfg(m.l).at||{}).reduce((a,j)=>a+mcPts(cfg(m.l),j,m.id),0);
 function photo(m){if(m.img)return `<img src="${m.img}" alt="">`;let a;try{a=ALB.filter(x=>norm(x.n)===norm(m.n)&&x.img).sort((a,b)=>String(b.y).localeCompare(String(a.y)))[0]}catch(e){}return a?`<img src="${a.img}" alt="">`:`<span>${esc(m.n.slice(0,2).toUpperCase())}</span>`}
 const face=m=>`<div class="fx-ph" style="--c:${LG[m.l][4]}">${photo(m)}</div>`;
